@@ -123,7 +123,9 @@ class AdminPanelProvider extends PanelProvider
                 fn (): View => view('filament.components.topbar-actions')
             )
             ->login(Login::class)
-            ->brandName('ECOMER SaaS')
+            ->brandName('CCAPA Tecnologías')
+            ->brandLogo(fn () => asset('images/logo-ccapa.png'))
+            ->brandLogoHeight('2.25rem')
             ->font('Plus Jakarta Sans')
             ->sidebarCollapsibleOnDesktop()
             ->globalSearchDebounce('500ms')
@@ -149,7 +151,8 @@ class AdminPanelProvider extends PanelProvider
                     ->url(fn (): string => url('/sitemap.xml'), shouldOpenInNewTab: true)
                     ->icon(Heroicon::OutlinedCodeBracket)
                     ->group('CMS & Diseño Web')
-                    ->sort(4),
+                    ->sort(4)
+                    ->visible(fn (): bool => \App\Filament\Pages\Sitemap::canAccess()),
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([
