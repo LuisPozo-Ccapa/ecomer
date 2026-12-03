@@ -29,4 +29,29 @@ class ImageUploadServiceTest extends TestCase
         $this->assertNotEmpty($path);
         Storage::disk('public')->assertExists($path);
     }
+
+    public function test_webp_image_is_stored_without_compression_or_resizing()
+    {
+        Storage::fake('public');
+
+        $rawWebp = "RIFF\x24\x00\x00\x00WEBPVP8 \x18\x00\x00\x00\x30\x01\x00\x9d\x01\x2a\x01\x00\x01\x00\x02\x00\x34\x25\xa4\x00\x03\x70\x00\xfe\xfb\xfd\x50\x00";
+        $tmpPath = sys_get_temp_dir().'/test_original_'.uniqid().'.webp';
+        file_put_contents($tmpPath, $rawWebp);
+
+        try {
+            $tempFile = $this->createMock(TemporaryUploadedFile::class);
+            $tempFile->method('getRealPath')->willReturn($tmpPath);
+            $tempFile->method('getClientOriginalName')->willReturn('banner.webp');
+            $tempFile->method('getClientOriginalExtension')->willReturn('webp');
+            $tempFile->method('getMimeType')->willReturn('image/webp');
+
+            $path = ImageUploadService::processAndSave($tempFile, 'productos', 'public');
+
+            $this->assertStringEndsWith('.webp', $path);
+            Storage::disk('public')->assertExists($path);
+            $this->assertSame($rawWebp, Storage::disk('public')->get($path));
+        } finally {
+            @unlink($tmpPath);
+        }
+    }
 }
