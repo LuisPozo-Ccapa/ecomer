@@ -63,7 +63,7 @@ class AppServiceProvider extends ServiceProvider
                 <script>
                     document.addEventListener("DOMContentLoaded", () => {
                         const showUploadErrorNotification = (msg) => {
-                            const errorText = msg || "El archivo excede el tamaño máximo permitido de 2MB.";
+                            const errorText = msg || "El archivo excede el tamaño máximo permitido de 5MB.";
                             if (window.FilamentNotification) {
                                 new FilamentNotification()
                                     .title("Error al subir imagen")
@@ -76,11 +76,11 @@ class AppServiceProvider extends ServiceProvider
                         };
 
                         window.addEventListener("livewire-upload-error", (e) => {
-                            showUploadErrorNotification("El archivo excede el tamaño máximo permitido de 2MB.");
+                            showUploadErrorNotification("El archivo excede el tamaño máximo permitido de 5MB.");
                         });
 
                         document.addEventListener("FilePond:error", (e) => {
-                            showUploadErrorNotification("El archivo excede el tamaño máximo permitido de 2MB.");
+                            showUploadErrorNotification("El archivo excede el tamaño máximo permitido de 5MB.");
                         });
                     });
                 </script>

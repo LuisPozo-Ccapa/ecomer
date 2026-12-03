@@ -26,6 +26,20 @@ class ImageUploadService
             $realPath = self::getAbsoluteFilePath($file);
 
             if ($realPath && file_exists($realPath) && is_file($realPath) && filesize($realPath) > 0) {
+                // Si el archivo ya es WebP, conservarlo íntegro sin redimensionar ni recomprimir
+                if (self::isAlreadyWebp($file, $realPath)) {
+                    $contents = @file_get_contents($realPath);
+                    if (is_string($contents) && strlen($contents) > 0) {
+                        $filename = Str::random(40).'.webp';
+                        $destinationPath = $directory.'/'.$filename;
+
+                        Storage::disk($disk)->put($destinationPath, $contents);
+                        self::syncToPublicPath($destinationPath, $contents);
+
+                        return $destinationPath;
+                    }
+                }
+
                 // Optimizar la imagen temporal a resolución Full HD (max 1920px) manteniendo alta nitidez
                 ImageOptimizerService::optimizeImage($realPath, $maxWidth, $maxSizeKb);
 
@@ -121,6 +135,35 @@ class ImageUploadService
         } catch (\Throwable $e) {
             // Ignore sync errors
         }
+    }
+
+    /**
+     * Determine whether the uploaded image is already in WebP format.
+     */
+    private static function isAlreadyWebp(TemporaryUploadedFile $file, string $realPath): bool
+    {
+        $imageInfo = @getimagesize($realPath);
+        if (is_array($imageInfo) && ($imageInfo[2] ?? null) === IMAGETYPE_WEBP) {
+            return true;
+        }
+
+        try {
+            if (strtolower((string) $file->getMimeType()) === 'image/webp') {
+                return true;
+            }
+        } catch (\Throwable $e) {
+            // Ignore mime detection errors
+        }
+
+        try {
+            if (strtolower((string) $file->getClientOriginalExtension()) === 'webp') {
+                return true;
+            }
+        } catch (\Throwable $e) {
+            // Ignore extension detection errors
+        }
+
+        return false;
     }
 
     /**
