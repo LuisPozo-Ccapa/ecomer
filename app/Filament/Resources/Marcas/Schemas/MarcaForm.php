@@ -45,7 +45,8 @@ class MarcaForm
                                     ->rows(3),
                                 FileUpload::make('imagen')
                                     ->label('Imagen / Logo')
-                                    ->webp5Mb('marcas'),
+                                    ->webp5Mb('marcas')
+                                    ->helperText('📐 Medida óptima: 400 × 200 px (2:1, fondo transparente). WebP, máx. 5 MB.'),
                             ])
                             ->columnSpanFull(),
                     ]),
