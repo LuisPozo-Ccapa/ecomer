@@ -46,13 +46,13 @@ class PlantillaForm
         return $schema
             ->components([
                 Tabs::make('PlantillaTabs')
-                    ->persistTabInQueryString(false)
+                    ->persistTabInQueryString('tab_plantilla')
                     ->tabs([
                         Tab::make('Estructura & Preguntas')
                             ->icon('heroicon-o-squares-2x2')
                             ->schema([
                                 Tabs::make('SubTabsEstructura')
-                                    ->persistTabInQueryString(false)
+                                    ->persistTabInQueryString('tab_estructura')
                                     ->tabs([
                                         Tab::make('General & Estilos')
                                             ->icon('heroicon-o-cog')
@@ -911,7 +911,7 @@ class PlantillaForm
                 ->badge(count($tabsSecundarias) . ' páginas')
                 ->schema([
                     Tabs::make('SubTabsPaginasSecundarias')
-                        ->persistTabInQueryString(false)
+                        ->persistTabInQueryString('tab_pagina')
                         ->activeTab($activeSubTabSec)
                         ->tabs($tabsSecundarias)
                         ->columnSpanFull(),
@@ -978,7 +978,7 @@ class PlantillaForm
 
         return [
             Tabs::make('SubTabsSeccionesRespuestas')
-                ->persistTabInQueryString(false)
+                ->persistTabInQueryString('tab_cms')
                 ->activeTab($activeTabPrincipal)
                 ->tabs($tabsPrincipales)
                 ->columnSpanFull(),
