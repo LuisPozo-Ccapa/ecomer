@@ -1228,6 +1228,7 @@ class PlantillaForm
         $humanLabel = self::formatearLabelHumano($pregunta->label);
         $humanAyuda = self::formatearAyudaHumana($pregunta->label, $pregunta->ayuda);
         $humanPlaceholder = self::formatearPlaceholderHumano($pregunta->label, null);
+        $seccionSlug = $pregunta->seccion?->slug;
 
         // Construir el campo principal
         $field = match ($pregunta->tipo) {
@@ -1247,14 +1248,14 @@ class PlantillaForm
                     ->deletable(true)
                     ->openable()
                     ->downloadable()
-                    ->helperText('Puedes subir múltiples imágenes'.($pregunta->max_items ? " (máx. {$pregunta->max_items})" : '').'. Formato WebP, máx. 2 MB c/u.')
+                    ->helperText('Puedes subir múltiples imágenes'.($pregunta->max_items ? " (máx. {$pregunta->max_items})" : '').'. '.self::sugerenciaMedidaImagen($seccionSlug, $pregunta->label))
                 : FileUpload::make($statePath)
                     ->webp5Mb($contentDirectory, 'public')
                     ->orientImagesFromExif(false)
                     ->uploadingMessage('Subiendo imagen...')
                     ->deletable(true)
                     ->openable()
-                    ->helperText('Máximo 2MB. Se convertirá automáticamente a WebP.'),
+                    ->helperText(self::sugerenciaMedidaImagen($seccionSlug, $pregunta->label)),
 
             'galeria' => FileUpload::make($statePath)
                 ->multiple()
@@ -1265,7 +1266,7 @@ class PlantillaForm
                 ->deletable(true)
                 ->openable()
                 ->downloadable()
-                ->helperText('Puedes subir múltiples imágenes (Máximo 2MB cada una, formato WebP)'),
+                ->helperText('Puedes subir múltiples imágenes. '.self::sugerenciaMedidaImagen($seccionSlug, $pregunta->label)),
 
             'color' => ColorPicker::make($statePath)
                 ->helperText('Selecciona un color'),
@@ -1276,13 +1277,13 @@ class PlantillaForm
                 ->placeholder('https://ejemplo.com'),
 
             'grupo' => Repeater::make($statePath)
-                ->schema(function () use ($pregunta, $contentDirectory) {
+                ->schema(function () use ($pregunta, $contentDirectory, $seccionSlug) {
                     $children = self::asegurarSubcamposResponsive($pregunta);
                     if ($children->isEmpty() && in_array(strtolower($pregunta->label), ['imagenes', 'imagen', 'portada_imagenes', 'hero_imagenes'])) {
                         return self::camposFallbackResponsive($contentDirectory);
                     }
 
-                    return self::construirEsquemaSubcampos($children, $contentDirectory);
+                    return self::construirEsquemaSubcampos($children, $contentDirectory, $seccionSlug);
                 })
                 ->itemLabel(fn (array $state): ?string => self::generarItemLabel($state))
                 ->defaultItems($pregunta->estructura === 'objeto' ? 1 : 0)
@@ -1322,7 +1323,12 @@ class PlantillaForm
             ->required((bool) $pregunta->requerida);
 
         if ($humanAyuda) {
-            $field->helperText($humanAyuda);
+            if (in_array($pregunta->tipo, ['imagen', 'galeria'], true)) {
+                $medida = self::sugerenciaMedidaImagen($seccionSlug, $pregunta->label);
+                $field->helperText("{$humanAyuda} — {$medida}");
+            } else {
+                $field->helperText($humanAyuda);
+            }
         }
 
         if ($pregunta->tipo === 'enlace' || $pregunta->tipo === 'grupo') {
@@ -1663,6 +1669,7 @@ class PlantillaForm
                                 ->visibility('public')
                                 ->openable()
                                 ->downloadable()
+                                ->helperText('📐 Medida óptima: 500 × 500 px (1:1, código QR legible). PNG/WebP, máx. 5 MB.')
                                 ->columnSpanFull(),
 
                             TextInput::make('estilos.metodos_pago_carrito.yape.mensaje_voucher')
@@ -1737,7 +1744,7 @@ class PlantillaForm
                         ->deletable(true)
                         ->openable()
                         ->downloadable()
-                        ->helperText('Panorámica 1920x800 px (WebP).'),
+                        ->helperText('📐 Panorámica 1920 × 800 px • WebP, máx. 5 MB.'),
 
                     FileUpload::make('Imagen_tablet')
                         ->label('📱 Tablet')
@@ -1747,7 +1754,7 @@ class PlantillaForm
                         ->deletable(true)
                         ->openable()
                         ->downloadable()
-                        ->helperText('Estándar 1024x600 px (WebP).'),
+                        ->helperText('📐 Estándar 1024 × 600 px • WebP, máx. 5 MB.'),
 
                     FileUpload::make('Imagen_cel')
                         ->label('📲 Celular / Móvil')
@@ -1757,7 +1764,7 @@ class PlantillaForm
                         ->deletable(true)
                         ->openable()
                         ->downloadable()
-                        ->helperText('Vertical 768x800 px (WebP).'),
+                        ->helperText('📐 Vertical 768 × 800 px • WebP, máx. 5 MB.'),
                 ])
                 ->columnSpanFull(),
         ];
@@ -1769,7 +1776,7 @@ class PlantillaForm
      *
      * @return array<int, Component>
      */
-    private static function construirEsquemaSubcampos(Collection $children, mixed $contentDirectory): array
+    private static function construirEsquemaSubcampos(Collection $children, mixed $contentDirectory, ?string $seccionSlug = null): array
     {
         $responsiveLabels = ['imagen_pc', 'imagen_tablet', 'imagen_cel'];
 
@@ -1789,6 +1796,13 @@ class PlantillaForm
                     default => $child->label,
                 };
 
+                $medidaResponsive = match (strtolower($child->label)) {
+                    'imagen_pc' => '📐 Panorámica 1920 × 800 px • WebP, máx. 5 MB',
+                    'imagen_tablet' => '📐 Estándar 1024 × 600 px • WebP, máx. 5 MB',
+                    'imagen_cel' => '📐 Vertical 768 × 800 px • WebP, máx. 5 MB',
+                    default => 'WebP, máx. 5 MB',
+                };
+
                 $field = FileUpload::make($childPath)
                     ->label($label)
                     ->webp5Mb($contentDirectory, 'public')
@@ -1797,16 +1811,7 @@ class PlantillaForm
                     ->deletable(true)
                     ->openable()
                     ->downloadable()
-                    ->helperText(match (strtolower($child->label)) {
-                        'imagen_pc' => 'Panorámica 1920x800',
-                        'imagen_tablet' => 'Estándar 1024x600',
-                        'imagen_cel' => 'Vertical 768x800',
-                        default => 'Formato WebP',
-                    });
-
-                if ($child->ayuda) {
-                    $field->helperText($child->ayuda);
-                }
+                    ->helperText($child->ayuda ? "{$child->ayuda} — {$medidaResponsive}" : $medidaResponsive);
 
                 return $field->required((bool) $child->requerida);
             })->all();
@@ -1827,22 +1832,22 @@ class PlantillaForm
             $subField = match ($child->tipo) {
                 'area' => Textarea::make($childPath)->rows(2)->placeholder($humanChildPlaceholder),
                 'imagen' => $child->estructura === 'array'
-                    ? FileUpload::make($childPath)->multiple()->panelLayout('grid')->maxFiles($child->max_items ?? null)->webp5Mb($contentDirectory, 'public')->orientImagesFromExif(false)->uploadingMessage('Subiendo imágenes...')->deletable(true)->openable()->downloadable()
-                    : FileUpload::make($childPath)->webp5Mb($contentDirectory, 'public')->orientImagesFromExif(false)->uploadingMessage('Subiendo imagen...')->deletable(true)->openable()->downloadable(),
-                'galeria' => FileUpload::make($childPath)->multiple()->panelLayout('grid')->webp5Mb($contentDirectory, 'public')->orientImagesFromExif(false)->uploadingMessage('Subiendo imágenes...')->deletable(true)->openable()->downloadable(),
+                    ? FileUpload::make($childPath)->multiple()->panelLayout('grid')->maxFiles($child->max_items ?? null)->webp5Mb($contentDirectory, 'public')->orientImagesFromExif(false)->uploadingMessage('Subiendo imágenes...')->deletable(true)->openable()->downloadable()->helperText(self::sugerenciaMedidaImagen($seccionSlug, $child->label))
+                    : FileUpload::make($childPath)->webp5Mb($contentDirectory, 'public')->orientImagesFromExif(false)->uploadingMessage('Subiendo imagen...')->deletable(true)->openable()->downloadable()->helperText(self::sugerenciaMedidaImagen($seccionSlug, $child->label)),
+                'galeria' => FileUpload::make($childPath)->multiple()->panelLayout('grid')->webp5Mb($contentDirectory, 'public')->orientImagesFromExif(false)->uploadingMessage('Subiendo imágenes...')->deletable(true)->openable()->downloadable()->helperText(self::sugerenciaMedidaImagen($seccionSlug, $child->label)),
                 'color' => ColorPicker::make($childPath),
                 'icono' => IconPicker::make($childPath),
                 'enlace' => TextInput::make($childPath)->placeholder('https://ejemplo.com'),
 
                 // Sub-grupo anidado
                 'grupo' => Repeater::make($childPath)
-                    ->schema(function () use ($child, $contentDirectory) {
+                    ->schema(function () use ($child, $contentDirectory, $seccionSlug) {
                         $grandChildren = self::asegurarSubcamposResponsive($child);
                         if ($grandChildren->isEmpty() && in_array(strtolower($child->label), ['imagenes', 'imagen', 'portada_imagenes', 'hero_imagenes'])) {
                             return self::camposFallbackResponsive($contentDirectory);
                         }
 
-                        return self::construirEsquemaSubcampos($grandChildren, $contentDirectory);
+                        return self::construirEsquemaSubcampos($grandChildren, $contentDirectory, $seccionSlug);
                     })
                     ->label(match ($child->label) {
                         'Imagenes' => 'Imágenes de Portada / Banner',
@@ -1869,7 +1874,12 @@ class PlantillaForm
                 $subField->label($humanChildLabel);
             }
             if ($humanChildAyuda) {
-                $subField->helperText($humanChildAyuda);
+                if (in_array($child->tipo, ['imagen', 'galeria'], true)) {
+                    $medida = self::sugerenciaMedidaImagen($seccionSlug, $child->label);
+                    $subField->helperText("{$humanChildAyuda} — {$medida}");
+                } else {
+                    $subField->helperText($humanChildAyuda);
+                }
             }
             $subField->required((bool) $child->requerida);
 
@@ -1883,6 +1893,37 @@ class PlantillaForm
         }
 
         return $components;
+    }
+
+    /**
+     * Devuelve la sugerencia de medida óptima en píxeles según el slug de sección y etiqueta del campo.
+     */
+    private static function sugerenciaMedidaImagen(?string $seccionSlug, ?string $label): string
+    {
+        $slug = strtolower(trim((string) $seccionSlug));
+        $lbl = strtolower(trim((string) $label));
+
+        if (str_contains($slug, 'sector')) {
+            return '📐 Medida óptima: 900 × 900 px (1:1, a sangre completa sin bordes). WebP, máx. 5 MB.';
+        }
+
+        if (str_contains($slug, 'oferta') || str_contains($slug, 'banner') || str_contains($lbl, 'banner')) {
+            return '📐 Medida óptima: 1200 × 450 px (panorámica). WebP, máx. 5 MB.';
+        }
+
+        if (str_contains($slug, 'marca') || str_contains($lbl, 'logo')) {
+            return '📐 Medida óptima: 400 × 200 px (2:1, fondo transparente). WebP, máx. 5 MB.';
+        }
+
+        if (str_contains($slug, 'nosotros') || str_contains($slug, 'historia') || str_contains($slug, 'elegirnos') || str_contains($slug, 'propuesta')) {
+            return '📐 Medida óptima: 1000 × 800 px (o 800 × 800 px). WebP, máx. 5 MB.';
+        }
+
+        if (str_contains($slug, 'galeria') || str_contains($lbl, 'galeria')) {
+            return '📐 Medida óptima: 1000 × 1000 px (1:1). WebP, máx. 5 MB.';
+        }
+
+        return '📐 Medida recomendada: 1200 × 800 px (o 1000 × 1000 px según bloque). WebP, máx. 5 MB.';
     }
 
     /**

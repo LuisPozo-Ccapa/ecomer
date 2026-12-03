@@ -45,7 +45,8 @@ class CategoriaForm
                                 Textarea::make('descripcion')
                                     ->rows(3),
                                 FileUpload::make('imagen')
-                                    ->webp5Mb('categorias'),
+                                    ->webp5Mb('categorias')
+                                    ->helperText('📐 Medida óptima: 600 × 600 px (1:1). WebP, máx. 5 MB.'),
                             ])
                             ->columnSpanFull(),
                     ]),
