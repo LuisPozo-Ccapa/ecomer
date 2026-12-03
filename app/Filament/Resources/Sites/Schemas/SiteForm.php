@@ -127,6 +127,7 @@ class SiteForm
                                                                 ->deletable(true)
                                                                 ->openable()
                                                                 ->downloadable()
+                                                                ->helperText('📐 Medida óptima: 300 × 100 px (horizontal, fondo transparente). WebP, máx. 5 MB.')
                                                                 ->columnSpanFull(),
                                                         ]),
                                                     ]),
@@ -163,6 +164,7 @@ class SiteForm
                                                                 ->directory('sites/favicons')
                                                                 ->visibility('public')
                                                                 ->preserveFilenames()
+                                                                ->helperText('📐 Medida óptima: 512 × 512 px (1:1, cuadrado). PNG, ICO o SVG.')
                                                                 ->formatStateUsing(function ($state) {
                                                                     if (is_array($state)) {
                                                                         return array_values($state)[0] ?? null;
