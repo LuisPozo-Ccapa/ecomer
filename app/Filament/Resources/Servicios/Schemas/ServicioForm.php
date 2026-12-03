@@ -92,6 +92,7 @@ class ServicioForm
                                     ->deletable(true)
                                     ->openable()
                                     ->downloadable()
+                                    ->helperText('📐 Medida óptima: 800 × 600 px (4:3). WebP/JPG/PNG, máx. 5 MB.')
                                     ->columnSpanFull(),
 
                                 Toggle::make('activo')
