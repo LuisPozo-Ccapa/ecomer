@@ -75,12 +75,48 @@ class AdminPanelProvider extends PanelProvider
                                                             }
                                                         };
                                                     }
+                                                    var prevScrollX = window.scrollX;
+                                                    var prevScrollY = window.scrollY;
+                                                    window.__lwMorphSuppressTabScrollUntil = Date.now() + 350;
+                                                    var origOnMorphed = res.onMorphed;
+                                                    res.onMorphed = function(cb) {
+                                                        return origOnMorphed.call(this, function() {
+                                                            try {
+                                                                if (typeof cb === "function") cb();
+                                                            } finally {
+                                                                if (prevScrollY > 0 && !document.querySelector(".fi-fo-field-wrp-error-message")) {
+                                                                    requestAnimationFrame(function() {
+                                                                        requestAnimationFrame(function() {
+                                                                            if (!document.querySelector(".fi-fo-field-wrp-error-message")) {
+                                                                                window.scrollTo({ top: prevScrollY, left: prevScrollX, behavior: "instant" });
+                                                                            }
+                                                                        });
+                                                                    });
+                                                                }
+                                                            }
+                                                        });
+                                                    };
                                                     return successCallback.call(this, res);
                                                 });
                                             };
                                         }
                                         return callback(params);
                                     });
+                                };
+                            }
+                            if (!window.__tab_scroll_patched && Element.prototype.scrollIntoView) {
+                                window.__tab_scroll_patched = true;
+                                var origScrollIntoView = Element.prototype.scrollIntoView;
+                                Element.prototype.scrollIntoView = function() {
+                                    if (
+                                        window.__lwMorphSuppressTabScrollUntil &&
+                                        Date.now() < window.__lwMorphSuppressTabScrollUntil &&
+                                        this.closest &&
+                                        this.closest("[x-ref=\"tabsHeader\"]")
+                                    ) {
+                                        return;
+                                    }
+                                    return origScrollIntoView.apply(this, arguments);
                                 };
                             }
                         }
