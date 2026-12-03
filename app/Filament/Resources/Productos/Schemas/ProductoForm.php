@@ -312,7 +312,8 @@ class ProductoForm
                                 ]),
                                 Grid::make(2)->schema([
                                     FileUpload::make('imagen')
-                                        ->webp5Mb('variantes'),
+                                        ->webp5Mb('variantes')
+                                        ->helperText('📐 Medida óptima: 800 × 800 px (1:1). WebP, máx. 5 MB.'),
                                     Toggle::make('activa')
                                         ->default(true),
                                 ]),
@@ -328,11 +329,13 @@ class ProductoForm
                         FileUpload::make('imagen')
                             ->label('Imagen principal')
                             ->webp5Mb('productos')
+                            ->helperText('📐 Medida óptima: 800 × 800 px (1:1). WebP, máx. 5 MB.')
                             ->columnSpan(2),
                         FileUpload::make('imagenes')
                             ->label('Galería')
                             ->multiple()
                             ->webp5Mb('productos')
+                            ->helperText('📐 Medida óptima: 800 × 800 px (1:1) por imagen. WebP, máx. 5 MB c/u.')
                             ->columnSpanFull(),
                     ])
                     ->columns(4)
