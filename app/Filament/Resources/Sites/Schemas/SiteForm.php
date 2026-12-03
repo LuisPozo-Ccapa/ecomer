@@ -36,14 +36,14 @@ class SiteForm
         return $schema
             ->components([
                 Tabs::make('SiteFormTabs')
-                    ->persistTabInQueryString(false)
+                    ->persistTabInQueryString('tab_sitio')
                     ->activeTab(fn () => request()->filled('seccion') ? 2 : 1)
                     ->tabs([
                         Tab::make('Configuración del Sitio')
                             ->icon('heroicon-o-cog')
                             ->schema([
                                 Tabs::make('SubTabsConfiguracion')
-                                    ->persistTabInQueryString(false)
+                                    ->persistTabInQueryString('tab_config')
                                     ->tabs([
                                         Tab::make('Identidad & General')
                                             ->icon('heroicon-o-building-storefront')
@@ -411,7 +411,7 @@ class SiteForm
     {
         return [
             Tabs::make('SubTabsPoliticas')
-                ->persistTabInQueryString(false)
+                ->persistTabInQueryString('tab_politicas')
                 ->tabs([
                     Tab::make('Términos y Condiciones')
                         ->icon('heroicon-o-document-text')
