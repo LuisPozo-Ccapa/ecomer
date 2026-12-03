@@ -1288,11 +1288,16 @@ class PlantillaForm
                 ->defaultItems($pregunta->estructura === 'objeto' ? 1 : 0)
                 ->minItems(($pregunta->estructura === 'objeto' && $pregunta->requerida) ? 1 : 0)
                 ->maxItems($pregunta->estructura === 'objeto' ? 1 : $pregunta->max_items)
+                ->afterStateHydrated(function (Repeater $component, $state) use ($pregunta): void {
+                    if ($pregunta->estructura === 'objeto' && empty($state)) {
+                        $component->state([[]]);
+                    }
+                })
                 ->validationMessages([
                     'max_items' => 'El campo :attribute no puede tener más de :max elementos.',
                     'min_items' => 'El campo :attribute debe tener al menos :min elementos.',
                 ])
-                ->addable($pregunta->estructura === 'array')
+                ->addable($pregunta->estructura === 'array' ? true : fn (?array $state): bool => count($state ?? []) < 1)
                 ->deletable($pregunta->estructura === 'array')
                 ->reorderable($pregunta->estructura === 'array')
                 ->collapsed($pregunta->estructura === 'array')
@@ -1320,7 +1325,7 @@ class PlantillaForm
             $field->helperText($humanAyuda);
         }
 
-        if ($pregunta->tipo === 'enlace' || ($pregunta->tipo === 'grupo' && $pregunta->estructura === 'array')) {
+        if ($pregunta->tipo === 'enlace' || $pregunta->tipo === 'grupo') {
             return $field;
         }
 
