@@ -44,6 +44,7 @@ class SubcategoriaForm
                             ->columnSpanFull(),
                         FileUpload::make('imagen')
                             ->webp5Mb('subcategorias')
+                            ->helperText('📐 Medida óptima: 600 × 600 px (1:1). WebP, máx. 5 MB.')
                             ->columnSpanFull(),
                     ]),
             ]);
