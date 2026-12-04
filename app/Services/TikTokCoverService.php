@@ -61,10 +61,10 @@ class TikTokCoverService
 
             file_put_contents($tempPath, $imageResponse->body());
 
-            // 4. Optimizar con ImageOptimizerService (ancho máx 800px, máx 150 KB)
+            // 4. Optimizar con ImageOptimizerService (ancho máx 400px, máx 60 KB para tarjetas)
             if (file_exists($tempPath) && filesize($tempPath) > 0) {
                 try {
-                    ImageOptimizerService::optimizeImage($tempPath, maxWidth: 800, maxSizeKb: 150);
+                    ImageOptimizerService::optimizeImage($tempPath, maxWidth: 400, maxSizeKb: 60, minQuality: 78);
                 } catch (\Throwable $optError) {
                     Log::warning("TikTokCoverService: Falló optimización con ImageOptimizerService: " . $optError->getMessage());
                 }
