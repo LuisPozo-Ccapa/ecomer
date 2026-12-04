@@ -12,6 +12,7 @@ use App\Models\Seccion;
 use App\Models\Servicio;
 use App\Models\Servicios;
 use App\Models\Site;
+use App\Services\SiteCacheService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Redirect;
@@ -49,8 +50,8 @@ class SitePageController extends Controller
             $seccionSlug = $param3;
         } else {
             // Caso de 2 parámetros: si el primer segmento es el slug del sitio (ej. /lismercorp/Inicio), redirigir a /Inicio
-            $site = $this->findSite($param1);
-            if ($site && strcasecmp($param1, (string) $site->slug) === 0) {
+            $siteInfo = $this->resolveSiteInfo($param1);
+            if ($siteInfo && strcasecmp($param1, (string) $siteInfo['slug']) === 0) {
                 return Redirect::to("/{$param2}");
             }
             $dominio = $param1;
@@ -58,42 +59,28 @@ class SitePageController extends Controller
             $seccionSlug = $param2;
         }
 
-        $site = $this->findSite($dominio, $siteSlug);
-        $estilos = Site::mergeEstilos($site->plantilla->estilos ?? [], $site->estilos ?? []);
-        $visibilidad = $estilos['secciones_visibilidad'] ?? [];
+        $siteInfo = $this->resolveSiteInfo($dominio, $siteSlug);
+        $payload = $this->getCachedSitePayload((int) $siteInfo['id']);
 
-        $seccionesNav = $site->plantilla->secciones
-            ->where('activa', true)
-            ->reject(function ($s) use ($visibilidad) {
-                $slugNorm = strtolower(str_replace(['_', ' '], '-', $s->slug));
-                if (in_array($slugNorm, ['nav', 'sectores', 'sobre-nosotros', 'sobre_nosotros', 'como-comprar', 'como_comprar', 'comocomprar', 'cotizacion', 'sedes', 'sucursales', 'puntos-de-venta', 'puntos_venta', 'faq', 'faqs', 'preguntas-frecuentes', 'preguntas_frecuentes', 'libro-de-reclamaciones', 'libro-reclamaciones', 'reclamaciones'])) {
-                    return true;
-                }
-
-                $nombreNorm = strtolower(str_replace(['_', ' ', '-'], '', $s->nombre));
-                $cleanSlug = strtolower(str_replace(['_', ' ', '-'], '', $s->slug));
-
-                $visKey = match (true) {
-                    $cleanSlug === 'nosotros' || $nombreNorm === 'nosotros' => 'nosotros',
-                    in_array($cleanSlug, ['servicios', 'servicio']) || in_array($nombreNorm, ['servicios', 'servicio']) => 'servicios',
-                    in_array($cleanSlug, ['contacto', 'contactos']) || in_array($nombreNorm, ['contacto', 'contactos']) => 'contacto',
-                    default => $slugNorm,
-                };
-
-                if (isset($visibilidad[$visKey]) && ! (bool) $visibilidad[$visKey]) {
-                    return true;
-                }
-                if (isset($visibilidad[$slugNorm]) && ! (bool) $visibilidad[$slugNorm]) {
-                    return true;
-                }
-
-                return false;
-            });
+        $estilos = $payload['estilos'];
+        $visibilidad = $payload['visibilidad'];
+        $seccionesNav = collect($payload['seccionesNav']);
+        $seccionesData = $payload['seccionesData'];
+        $seccionesArray = $payload['seccionesArray'];
+        $productosResolved = $payload['productos'];
+        $productosDestacadosResolved = $payload['productosDestacados'];
+        $serviciosSitio = $payload['serviciosSitio'];
+        $marcasSitio = $payload['marcasSitio'];
+        $marcasCatalogo = $payload['marcasCatalogo'];
+        $heroPreload = $payload['heroPreload'];
+        $siteProps = $payload['site'];
+        $tieneTienda = $payload['tieneTienda'];
+        $componentName = $payload['component'];
 
         $targetSlug = strtolower(str_replace(['_', ' '], '-', $seccionSlug));
-        $seccion = $seccionesNav->first(function ($s) use ($targetSlug) {
-            $sSlug = strtolower(str_replace(['_', ' '], '-', $s->slug));
-            $sNombre = strtolower(str_replace(['_', ' '], '-', $s->nombre));
+        $seccion = $seccionesNav->first(function (array $s) use ($targetSlug) {
+            $sSlug = strtolower(str_replace(['_', ' '], '-', $s['slug']));
+            $sNombre = strtolower(str_replace(['_', ' '], '-', $s['nombre']));
             if ($targetSlug === 'inicio' || $targetSlug === 'hero') {
                 return in_array($sSlug, ['inicio', 'hero']) || in_array($sNombre, ['inicio', 'hero']);
             }
@@ -103,8 +90,8 @@ class SitePageController extends Controller
 
         // Si se intentó ingresar directamente a una página secundaria que está oculta por switch, redirigir a inicio
         if ($seccion) {
-            $seccionSlugNorm = strtolower(str_replace(['_', ' ', '-'], '', $seccion->slug));
-            $nombreNorm = strtolower(str_replace(['_', ' ', '-'], '', $seccion->nombre));
+            $seccionSlugNorm = strtolower(str_replace(['_', ' ', '-'], '', $seccion['slug']));
+            $nombreNorm = strtolower(str_replace(['_', ' ', '-'], '', $seccion['nombre']));
             $visKey = match (true) {
                 $seccionSlugNorm === 'nosotros' || $nombreNorm === 'nosotros' => 'nosotros',
                 in_array($seccionSlugNorm, ['servicios', 'servicio']) || in_array($nombreNorm, ['servicios', 'servicio']) => 'servicios',
@@ -115,62 +102,6 @@ class SitePageController extends Controller
                 $homeUrl = $siteSlug ? "/{$dominio}/{$siteSlug}" : ($dominio ? "/{$dominio}" : '/');
                 return Redirect::to($homeUrl);
             }
-        }
-
-        $siteRespuestas = $site->respuestas->keyBy('pregunta_id')->all();
-        $plantillaRespuestas = Cache::remember(
-            "plantilla_respuestas_{$site->plantilla_id}",
-            300,
-            fn () => Respuesta::where('plantilla_id', $site->plantilla_id)->get()->keyBy('pregunta_id')->all()
-        );
-        $respuestas = $siteRespuestas + $plantillaRespuestas;
-
-        // Pre-cargar el contenido de TODAS las secciones respetando el switch de visibilidad
-        $seccionesData = [];
-        foreach ($site->plantilla->secciones as $s) {
-            $key = strtolower(str_replace(['_', ' '], '-', $s->slug));
-            $cleanKey = strtolower(str_replace(['_', ' ', '-'], '', $s->slug));
-            $nombreNorm = strtolower(str_replace(['_', ' ', '-'], '', $s->nombre));
-
-            $visKey = match (true) {
-                $cleanKey === 'nosotros' || $nombreNorm === 'nosotros' => 'nosotros',
-                in_array($cleanKey, ['servicios', 'servicio']) || in_array($nombreNorm, ['servicios', 'servicio']) => 'servicios',
-                in_array($cleanKey, ['contacto', 'contactos']) || in_array($nombreNorm, ['contacto', 'contactos']) => 'contacto',
-                $cleanKey === 'hero' || $cleanKey === 'inicio' || $nombreNorm === 'hero' || $nombreNorm === 'inicio' => 'hero',
-                str_contains($cleanKey, 'galeria') || str_contains($nombreNorm, 'galeria') => 'galeria',
-                str_contains($cleanKey, 'marca') || str_contains($nombreNorm, 'marca') => 'marcas',
-                str_contains($cleanKey, 'liquidacion') || str_contains($nombreNorm, 'liquidacion') => 'liquidacion',
-                str_contains($cleanKey, 'oferta') || str_contains($nombreNorm, 'oferta') => 'ofertas',
-                str_contains($cleanKey, 'categoria') || str_contains($nombreNorm, 'categoria') => 'categoria',
-                str_contains($cleanKey, 'tortasdestacada') || str_contains($nombreNorm, 'tortasdestacada') => 'tortasdestacadas',
-                $cleanKey === 'productos' || $nombreNorm === 'productos' => 'productos',
-                str_contains($cleanKey, 'banerproducto') || str_contains($nombreNorm, 'banerproducto') => 'banerproducto',
-                str_contains($cleanKey, 'sector') || str_contains($nombreNorm, 'sector') => 'sectores',
-                str_contains($cleanKey, 'sobrenosotros') || str_contains($nombreNorm, 'sobrenosotros') => 'sobrenosotros',
-                str_contains($cleanKey, 'elegirnos') || str_contains($nombreNorm, 'elegirnos') => 'elegirnos',
-                str_contains($cleanKey, 'comocomprar') || str_contains($nombreNorm, 'comocomprar') => 'comocomprar',
-                str_contains($cleanKey, 'sede') || str_contains($nombreNorm, 'sede') => 'sedes',
-                str_contains($cleanKey, 'faq') || str_contains($nombreNorm, 'faq') => 'faq',
-                str_contains($cleanKey, 'tiktok') || str_contains($cleanKey, 'tik-tok') || str_contains($nombreNorm, 'tiktok') => 'tiktok',
-                str_contains($cleanKey, 'banerpie') || str_contains($nombreNorm, 'banerpie') => 'banerpie',
-                default => $cleanKey,
-            };
-
-            $isActiva = true;
-            if (isset($visibilidad[$visKey]) && ! (bool) $visibilidad[$visKey]) {
-                $isActiva = false;
-            } elseif (isset($visibilidad[$cleanKey]) && ! (bool) $visibilidad[$cleanKey]) {
-                $isActiva = false;
-            } elseif (isset($visibilidad[$key]) && ! (bool) $visibilidad[$key]) {
-                $isActiva = false;
-            }
-
-            $seccionesData[$key] = [
-                'slug' => $s->slug,
-                'nombre' => $s->nombre,
-                'activa' => $isActiva,
-                'contenido' => $isActiva ? self::formatearPreguntas($s->preguntas, $respuestas) : [],
-            ];
         }
 
         $legalSlugsMap = [
@@ -226,227 +157,13 @@ class SitePageController extends Controller
             ];
         } else {
             $seccion = $seccion ?? $seccionesNav->first();
-            abort_unless($seccion instanceof Seccion, 404);
-            $seccionActiva = $seccionesData[strtolower(str_replace(['_', ' '], '-', $seccion->slug))] ?? [
-                'slug' => $seccion->slug,
-                'nombre' => $seccion->nombre,
-                'contenido' => self::formatearPreguntas($seccion->preguntas, $respuestas),
+            abort_unless(is_array($seccion), 404);
+            $seccionActiva = $seccionesData[strtolower(str_replace(['_', ' '], '-', $seccion['slug']))] ?? [
+                'slug' => $seccion['slug'],
+                'nombre' => $seccion['nombre'],
+                'contenido' => $seccion['contenidoFallback'] ?? [],
             ];
         }
-
-        $tiendaIds = $site->tiendas->pluck('id')->all();
-        if (empty($tiendaIds) && $site->tienda_id) {
-            $tiendaIds = [$site->tienda_id];
-        }
-        if (empty($tiendaIds) && $site->plantilla) {
-            $tiendaIds = $site->plantilla->tiendas->pluck('id')->all();
-        }
-
-        $productosQuery = Producto::with(['categoria', 'subcategoria', 'marca', 'variantes', 'tiendas.moneda'])
-            ->where('activo', true);
-
-        if (! empty($tiendaIds)) {
-            $productosQuery->where(function ($q) use ($tiendaIds) {
-                $q->whereHas('tiendas', fn ($sub) => $sub->whereIn('tiendas.id', $tiendaIds))
-                    ->orWhereIn('tienda_id', $tiendaIds);
-            });
-        } else {
-            $productosQuery->whereRaw('1 = 0');
-        }
-
-        $productos = $productosQuery->orderBy('orden')->orderBy('nombre')->get();
-        $productosDestacados = $productos->where('destacado', true)->values();
-        if ($productosDestacados->isEmpty() && $productos->isNotEmpty()) {
-            $productosDestacados = $productos->take(12)->values();
-        }
-
-        // Serializar servicios del sitio para el frontend
-        $serviciosSitio = $site->servicios
-            ->where('activo', true)
-            ->map(fn (Servicios $grupo) => [
-                'id' => $grupo->id,
-                'nombre' => $grupo->nombre,
-                'activo' => $grupo->activo,
-                'servicios' => $grupo->servicios
-                    ->where('activo', true)
-                    ->values()
-                    ->map(fn (Servicio $s) => [
-                        'id' => $s->id,
-                        'titulo' => $s->titulo,
-                        'subtitulo' => $s->subtitulo,
-                        'descripcion' => $s->descripcion,
-                        'descripcioncorta' => $s->descripcioncorta,
-                        'lista' => $s->lista_array,
-                        'icono' => $s->icono,
-                        'imagen' => $s->imagen
-                            ? asset('storage/'.$s->imagen)
-                            : null,
-                        'boton' => $s->boton,
-                        'url' => $s->url,
-                        'orden' => $s->orden,
-                    ])
-                    ->toArray(),
-            ])
-            ->values()
-            ->toArray();
-
-        // Serializar marcas del sitio para el frontend
-        $marcas = $site->marcas->where('activa', true);
-        if ($marcas->isEmpty() && $site->plantilla) {
-            $marcas = $site->plantilla->marcas->where('activa', true);
-        }
-
-        $marcasSitio = $marcas
-            ->values()
-            ->map(fn (Marca $m) => [
-                'id' => $m->id,
-                'titulo' => $m->titulo,
-                'slug' => $m->slug,
-                'imagen' => $m->imagen ? asset('storage/'.$m->imagen) : null,
-                'descripcion' => $m->descripcion,
-            ])
-            ->toArray();
-
-        // Serializar todas las marcas comerciales activas para catálogo y desplegable del menú
-        $marcasCatalogo = Marca::query()
-            ->where('activa', true)
-            ->orderBy('orden')
-            ->orderBy('titulo')
-            ->get()
-            ->map(fn (Marca $m) => [
-                'id' => $m->id,
-                'titulo' => $m->titulo,
-                'nombre' => $m->titulo,
-                'slug' => $m->slug,
-                'imagen' => $m->imagen ? asset('storage/'.$m->imagen) : null,
-                'descripcion' => $m->descripcion,
-            ])
-            ->toArray();
-
-        $seccionesArray = $seccionesNav
-            ->map(fn (Seccion $s): array => [
-                'slug' => $s->slug,
-                'nombre' => $s->nombre,
-                'orden' => $s->orden !== null ? (int) $s->orden : 99,
-            ])
-            ->values()
-            ->toArray();
-
-        $prodOrden = isset($estilos['seccion_productos']['orden']) && $estilos['seccion_productos']['orden'] !== '' && $estilos['seccion_productos']['orden'] !== null
-            ? (int) $estilos['seccion_productos']['orden']
-            : 3;
-
-        $hasProductosInNav = collect($seccionesArray)->contains(
-            fn ($s) => in_array(strtolower($s['slug'] ?? ''), ['productos', 'tienda', 'tiendas'])
-        );
-        $prodVisible = ! isset($visibilidad['productos']) || (bool) $visibilidad['productos'];
-        if ($prodVisible && ! empty($tiendaIds) && ! $hasProductosInNav) {
-            $seccionesArray[] = [
-                'slug' => 'productos',
-                'nombre' => 'Productos',
-                'orden' => $prodOrden,
-            ];
-        } elseif (! $prodVisible) {
-            $seccionesArray = array_values(array_filter($seccionesArray, fn ($s) => ! in_array(strtolower($s['slug'] ?? ''), ['productos', 'tienda', 'tiendas'])));
-        } else {
-            foreach ($seccionesArray as &$sec) {
-                if (in_array(strtolower($sec['slug'] ?? ''), ['productos', 'tienda', 'tiendas'])) {
-                    $sec['orden'] = $prodOrden;
-                }
-            }
-            unset($sec);
-        }
-
-        $servOrden = isset($estilos['seccion_servicios']['orden']) && $estilos['seccion_servicios']['orden'] !== '' && $estilos['seccion_servicios']['orden'] !== null
-            ? (int) $estilos['seccion_servicios']['orden']
-            : 6;
-
-        $hasServiciosInNav = collect($seccionesArray)->contains(
-            fn ($s) => in_array(strtolower($s['slug'] ?? ''), ['servicios', 'servicio'])
-        );
-        $servVisible = ! isset($visibilidad['servicios']) || (bool) $visibilidad['servicios'];
-        if ($servVisible && ! empty($serviciosSitio) && ! $hasServiciosInNav) {
-            $seccionesArray[] = [
-                'slug' => 'servicios',
-                'nombre' => 'Servicios',
-                'orden' => $servOrden,
-            ];
-        } elseif (! $servVisible) {
-            $seccionesArray = array_values(array_filter($seccionesArray, fn ($s) => ! in_array(strtolower($s['slug'] ?? ''), ['servicios', 'servicio'])));
-        } else {
-            foreach ($seccionesArray as &$sec) {
-                if (in_array(strtolower($sec['slug'] ?? ''), ['servicios', 'servicio'])) {
-                    $sec['orden'] = $servOrden;
-                }
-            }
-            unset($sec);
-        }
-
-        $catalogoConfig = $estilos['catalogo'] ?? [];
-        if (! empty($catalogoConfig['activo'])) {
-            $catOrden = isset($catalogoConfig['orden']) && $catalogoConfig['orden'] !== ''
-                ? (int) $catalogoConfig['orden']
-                : 98;
-            $catTitulo = ! empty($catalogoConfig['titulo']) ? $catalogoConfig['titulo'] : 'Catálogo';
-
-            $hasCatalogoInNav = collect($seccionesArray)->contains(
-                fn ($s) => strtolower($s['slug'] ?? '') === 'catalogo'
-            );
-            if (! $hasCatalogoInNav) {
-                $seccionesArray[] = [
-                    'slug' => 'catalogo',
-                    'nombre' => $catTitulo,
-                    'orden' => $catOrden,
-                    'isCatalogo' => true,
-                ];
-            } else {
-                foreach ($seccionesArray as &$sec) {
-                    if (strtolower($sec['slug'] ?? '') === 'catalogo') {
-                        $sec['isCatalogo'] = true;
-                        $sec['orden'] = $catOrden;
-                    }
-                }
-                unset($sec);
-            }
-        }
-
-        $marcasOrden = isset($estilos['seccion_marcas']['orden']) && $estilos['seccion_marcas']['orden'] !== '' && $estilos['seccion_marcas']['orden'] !== null
-            ? (int) $estilos['seccion_marcas']['orden']
-            : 4;
-
-        $hasMarcasInNav = collect($seccionesArray)->contains(
-            fn ($s) => in_array(strtolower($s['slug'] ?? ''), ['marcas', 'marca'])
-        );
-        $marcasVisible = ! isset($visibilidad['marcas']) || (bool) $visibilidad['marcas'];
-        $hasMarcasDisponibles = (! empty($marcasCatalogo) && count($marcasCatalogo) > 0)
-            || (! empty($marcasSitio) && count($marcasSitio) > 0);
-
-        if ($marcasVisible && $hasMarcasDisponibles && ! $hasMarcasInNav) {
-            $seccionesArray[] = [
-                'slug' => 'marcas',
-                'nombre' => 'Marcas',
-                'orden' => $marcasOrden,
-            ];
-        } elseif (! $marcasVisible) {
-            $seccionesArray = array_values(array_filter($seccionesArray, fn ($s) => ! in_array(strtolower($s['slug'] ?? ''), ['marcas', 'marca'])));
-        } else {
-            foreach ($seccionesArray as &$sec) {
-                if (in_array(strtolower($sec['slug'] ?? ''), ['marcas', 'marca'])) {
-                    $sec['orden'] = $marcasOrden;
-                }
-            }
-            unset($sec);
-        }
-
-        foreach ($seccionesArray as &$sec) {
-            $slugLower = strtolower($sec['slug'] ?? '');
-            if (in_array($slugLower, ['contacto', 'contactos']) && ($sec['orden'] === 5 || $sec['orden'] === 8 || empty($sec['orden']))) {
-                $sec['orden'] = 7;
-            }
-        }
-        unset($sec);
-
-        usort($seccionesArray, fn ($a, $b) => ($a['orden'] ?? 99) <=> ($b['orden'] ?? 99));
 
         // ─── SEO: calcular título, descripción, imagen y esquema en el servidor ───
         $seoCustomTitle       = $estilos['seo']['title'] ?? null;
@@ -457,11 +174,16 @@ class SitePageController extends Controller
         $productoActivo = null;
         if (! empty($paramProd)) {
             $paramProdStr = (string) $paramProd;
-            $productoActivo = $productos->first(function ($p) use ($paramProdStr) {
-                return (string) $p->id === $paramProdStr
-                    || (string) $p->slug === $paramProdStr
-                    || strcasecmp((string) $p->nombre, $paramProdStr) === 0;
-            });
+            $productoActivo = Producto::with(['categoria', 'marca', 'variantes', 'tiendas.moneda'])
+                ->where('activo', true)
+                ->where(function ($q) use ($paramProdStr) {
+                    if (is_numeric($paramProdStr)) {
+                        $q->where('id', (int) $paramProdStr)->orWhere('slug', $paramProdStr);
+                    } else {
+                        $q->where('slug', $paramProdStr)->orWhere('nombre', $paramProdStr);
+                    }
+                })
+                ->first();
         }
 
         $scheme = (request()->secure() || request()->header('X-Forwarded-Proto') === 'https') ? 'https' : 'http';
@@ -470,11 +192,15 @@ class SitePageController extends Controller
         $portStr = ($port && ! in_array($port, [80, 443])) ? ":{$port}" : '';
         $currentBaseUrl = "{$scheme}://{$host}{$portStr}";
 
+        $siteForSeo = new Site($payload['siteSeoAttrs']);
+        $siteForSeo->id = $siteProps['id'];
+        $siteForSeo->exists = true;
+
         if ($productoActivo) {
-            $seoTitle = "{$productoActivo->nombre} | {$site->nombre}";
+            $seoTitle = "{$productoActivo->nombre} | {$siteProps['nombre']}";
             $rawDescription = $productoActivo->descripcion
                 ?: $productoActivo->descripcion_corta
-                ?: "Comprar {$productoActivo->nombre} en {$site->nombre}. Envíos y garantía.";
+                ?: "Comprar {$productoActivo->nombre} en {$siteProps['nombre']}. Envíos y garantía.";
             $seoDescription = mb_substr(strip_tags((string) $rawDescription), 0, 160);
 
             $seoImage = null;
@@ -486,12 +212,12 @@ class SitePageController extends Controller
             } elseif (! empty($productoActivo->imagen)) {
                 $seoImage = filter_var($productoActivo->imagen, FILTER_VALIDATE_URL) ? $productoActivo->imagen : asset('storage/' . ltrim($productoActivo->imagen, '/'));
             }
-            if (! $seoImage && $site->imagen) {
-                $seoImage = asset('storage/' . ltrim($site->imagen, '/'));
+            if (! $seoImage && $siteProps['imagen']) {
+                $seoImage = $siteProps['imagen'];
             }
 
             $canonicalUrl = "{$currentBaseUrl}/productos?producto=" . rawurlencode((string) ($productoActivo->slug ?: $productoActivo->id));
-            $productSchema = \App\Services\SeoSchemaService::generateProductSchema($site, $productoActivo, $canonicalUrl);
+            $productSchema = \App\Services\SeoSchemaService::generateProductSchema($siteForSeo, $productoActivo, $canonicalUrl);
 
             $breadcrumbItems = [
                 ['name' => 'Inicio', 'url' => "{$currentBaseUrl}"],
@@ -513,11 +239,11 @@ class SitePageController extends Controller
             $seoType = 'product';
         } else {
             $seoTitle = $seoCustomTitle
-                ?: "{$site->nombre} — " . ($seccionActiva['nombre'] ?? 'Inicio');
+                ?: "{$siteProps['nombre']} — " . ($seccionActiva['nombre'] ?? 'Inicio');
 
             $rawDescription = $seoCustomDescription
                 ?: ($seccionActiva['descripcion'] ?? null)
-                ?: "Bienvenido a {$site->nombre}. Descubre nuestros productos, ofertas y servicios con la mejor calidad y garantía.";
+                ?: "Bienvenido a {$siteProps['nombre']}. Descubre nuestros productos, ofertas y servicios con la mejor calidad y garantía.";
 
             $seoDescription = mb_substr(strip_tags((string) $rawDescription), 0, 160);
 
@@ -525,15 +251,15 @@ class SitePageController extends Controller
                 ? (filter_var($estilos['seo']['og_image'], FILTER_VALIDATE_URL) ? $estilos['seo']['og_image'] : asset('storage/' . ltrim($estilos['seo']['og_image'], '/')))
                 : null;
 
-            $seoImage = $customOgImage ?: ($site->imagen ? asset('storage/' . ltrim($site->imagen, '/')) : asset('/favicon.png'));
+            $seoImage = $customOgImage ?: ($siteProps['imagen'] ?: asset('/favicon.png'));
 
             $cleanSlug = strtolower($seccionActiva['slug'] ?? 'inicio');
             if (in_array($cleanSlug, ['inicio', 'hero', 'home'])) {
                 $canonicalUrl = "{$currentBaseUrl}";
-                $schemaJsonLd = \App\Services\SeoSchemaService::generateStoreSchema($site, $canonicalUrl);
+                $schemaJsonLd = \App\Services\SeoSchemaService::generateStoreSchema($siteForSeo, $canonicalUrl);
             } else {
                 $canonicalUrl = "{$currentBaseUrl}/{$seccionActiva['slug']}";
-                $storeSchema = \App\Services\SeoSchemaService::generateStoreSchema($site, $canonicalUrl);
+                $storeSchema = \App\Services\SeoSchemaService::generateStoreSchema($siteForSeo, $canonicalUrl);
                 $breadcrumbSchema = \App\Services\SeoSchemaService::generateBreadcrumbSchema([
                     ['name' => 'Inicio', 'url' => "{$currentBaseUrl}"],
                     ['name' => $seccionActiva['nombre'] ?? ucfirst($cleanSlug), 'url' => $canonicalUrl],
@@ -552,43 +278,6 @@ class SitePageController extends Controller
             }
         }
 
-        // ─── LCP Preload: primer slide del hero para acelerar la carga en móvil y desktop ───
-        $heroPreload = null;
-        $heroSecData = $seccionesData['hero'] ?? $seccionesData['inicio'] ?? null;
-        if ($heroSecData && ! empty($heroSecData['contenido'])) {
-            foreach ($heroSecData['contenido'] as $cItem) {
-                if (in_array(strtolower($cItem['label'] ?? ''), ['imagenes', 'imagen', 'img_seccion1'])) {
-                    $rawVal = $cItem['valor'] ?? null;
-                    $firstSlide = is_array($rawVal) ? ($rawVal[0] ?? null) : $rawVal;
-                    if ($firstSlide) {
-                        $extractUrl = function ($v) {
-                            if (is_string($v)) {
-                                return trim($v);
-                            }
-                            if (is_array($v)) {
-                                return is_string($v[0] ?? null) ? trim($v[0]) : null;
-                            }
-                            return null;
-                        };
-                        if (is_array($firstSlide)) {
-                            $pc = $extractUrl($firstSlide['Imagen_pc'] ?? $firstSlide['imagen_pc'] ?? $firstSlide['pc'] ?? $firstSlide['imagen'] ?? null);
-                            $cel = $extractUrl($firstSlide['Imagen_cel'] ?? $firstSlide['imagen_cel'] ?? $firstSlide['cel'] ?? null);
-                            $heroPreload = [
-                                'pc' => $pc,
-                                'cel' => $cel ?: $pc,
-                            ];
-                        } elseif (is_string($firstSlide)) {
-                            $heroPreload = [
-                                'pc' => trim($firstSlide),
-                                'cel' => trim($firstSlide),
-                            ];
-                        }
-                    }
-                    break;
-                }
-            }
-        }
-
         Inertia::share([
             '_seo' => [
                 'title'              => $seoTitle,
@@ -602,29 +291,434 @@ class SitePageController extends Controller
             ],
             '_heroPreload' => $heroPreload,
         ]);
-        // ─────────────────────────────────────────────────────────────────────────────────
 
-        return Inertia::render(self::paginaPlantilla($site->plantilla), [
-            'site' => [
-                'id' => $site->id,
-                'nombre' => $site->nombre,
-                'slug' => $site->slug,
-                'imagen' => $site->imagen ? asset('storage/'.$site->imagen) : null,
-                'plantilla_id' => $site->plantilla_id,
-            ],
+        return Inertia::render($componentName, [
+            'site' => $siteProps,
             'dominio' => $dominio,
             'siteSlug' => $siteSlug,
-            'tieneTienda' => ! empty($tiendaIds),
+            'tieneTienda' => $tieneTienda,
             'secciones' => $seccionesArray,
             'seccionActiva' => $seccionActiva,
             'seccionesData' => $seccionesData,
-            'productos' => ProductoResource::collection($productos)->resolve(),
-            'productosDestacados' => ProductoResource::collection($productosDestacados)->resolve(),
+            'productos' => $productosResolved,
+            'productosDestacados' => $productosDestacadosResolved,
             'estilos' => $estilos,
             'serviciosSitio' => $serviciosSitio,
             'marcasSitio' => $marcasSitio,
             'marcasCatalogo' => $marcasCatalogo,
         ]);
+    }
+
+    /**
+     * Resuelve de forma cacheada el ID y slug del sitio publicado para reducir latencia inicial (TTFB).
+     *
+     * @return array{id: int, slug: string}|null
+     */
+    private function resolveSiteInfo(?string $dominioOrSlug = null, ?string $siteSlug = null): ?array
+    {
+        $slug = $siteSlug ?: $dominioOrSlug;
+        $cacheKey = SiteCacheService::globalKey('site_lookup:'.md5((string) $slug));
+
+        $info = Cache::remember($cacheKey, 3600, function () use ($slug) {
+            $base = Site::query()->where('estado', 'publicado')->select(['id', 'slug']);
+
+            if ($slug !== null && $slug !== '') {
+                $site = (clone $base)->where('slug', $slug)->first();
+                if ($site) {
+                    return ['id' => $site->id, 'slug' => $site->slug];
+                }
+            }
+
+            $site = $base->orderBy('id')->first();
+
+            return $site ? ['id' => $site->id, 'slug' => $site->slug] : null;
+        });
+
+        if (! $info) {
+            abort(404);
+        }
+
+        return $info;
+    }
+
+    /**
+     * Construye y cachea el payload completo del sitio (secciones, productos, marcas, servicios y hero preload).
+     *
+     * @return array<string, mixed>
+     */
+    private function getCachedSitePayload(int $siteId): array
+    {
+        return Cache::remember(SiteCacheService::siteKey($siteId, 'payload'), 3600, function () use ($siteId) {
+            $site = Site::query()
+                ->with(['plantilla.secciones.preguntas', 'plantilla.marcas', 'respuestas', 'servicios.servicios', 'marcas', 'tiendas', 'moneda'])
+                ->findOrFail($siteId);
+
+            $estilos = Site::mergeEstilos($site->plantilla->estilos ?? [], $site->estilos ?? []);
+            $visibilidad = $estilos['secciones_visibilidad'] ?? [];
+
+            $siteRespuestas = $site->respuestas->keyBy('pregunta_id')->all();
+            $plantillaRespuestas = Respuesta::where('plantilla_id', $site->plantilla_id)->get()->keyBy('pregunta_id')->all();
+            $respuestas = $siteRespuestas + $plantillaRespuestas;
+
+            $seccionesNav = $site->plantilla->secciones
+                ->where('activa', true)
+                ->reject(function ($s) use ($visibilidad) {
+                    $slugNorm = strtolower(str_replace(['_', ' '], '-', $s->slug));
+                    if (in_array($slugNorm, ['nav', 'sectores', 'sobre-nosotros', 'sobre_nosotros', 'como-comprar', 'como_comprar', 'comocomprar', 'cotizacion', 'sedes', 'sucursales', 'puntos-de-venta', 'puntos_venta', 'faq', 'faqs', 'preguntas-frecuentes', 'preguntas_frecuentes', 'libro-de-reclamaciones', 'libro-reclamaciones', 'reclamaciones'])) {
+                        return true;
+                    }
+
+                    $nombreNorm = strtolower(str_replace(['_', ' ', '-'], '', $s->nombre));
+                    $cleanSlug = strtolower(str_replace(['_', ' ', '-'], '', $s->slug));
+
+                    $visKey = match (true) {
+                        $cleanSlug === 'nosotros' || $nombreNorm === 'nosotros' => 'nosotros',
+                        in_array($cleanSlug, ['servicios', 'servicio']) || in_array($nombreNorm, ['servicios', 'servicio']) => 'servicios',
+                        in_array($cleanSlug, ['contacto', 'contactos']) || in_array($nombreNorm, ['contacto', 'contactos']) => 'contacto',
+                        default => $slugNorm,
+                    };
+
+                    if (isset($visibilidad[$visKey]) && ! (bool) $visibilidad[$visKey]) {
+                        return true;
+                    }
+                    if (isset($visibilidad[$slugNorm]) && ! (bool) $visibilidad[$slugNorm]) {
+                        return true;
+                    }
+
+                    return false;
+                });
+
+            $seccionesData = [];
+            foreach ($site->plantilla->secciones as $s) {
+                $key = strtolower(str_replace(['_', ' '], '-', $s->slug));
+                $cleanKey = strtolower(str_replace(['_', ' ', '-'], '', $s->slug));
+                $nombreNorm = strtolower(str_replace(['_', ' ', '-'], '', $s->nombre));
+
+                $visKey = match (true) {
+                    $cleanKey === 'nosotros' || $nombreNorm === 'nosotros' => 'nosotros',
+                    in_array($cleanKey, ['servicios', 'servicio']) || in_array($nombreNorm, ['servicios', 'servicio']) => 'servicios',
+                    in_array($cleanKey, ['contacto', 'contactos']) || in_array($nombreNorm, ['contacto', 'contactos']) => 'contacto',
+                    $cleanKey === 'hero' || $cleanKey === 'inicio' || $nombreNorm === 'hero' || $nombreNorm === 'inicio' => 'hero',
+                    str_contains($cleanKey, 'galeria') || str_contains($nombreNorm, 'galeria') => 'galeria',
+                    str_contains($cleanKey, 'marca') || str_contains($nombreNorm, 'marca') => 'marcas',
+                    str_contains($cleanKey, 'liquidacion') || str_contains($nombreNorm, 'liquidacion') => 'liquidacion',
+                    str_contains($cleanKey, 'oferta') || str_contains($nombreNorm, 'oferta') => 'ofertas',
+                    str_contains($cleanKey, 'categoria') || str_contains($nombreNorm, 'categoria') => 'categoria',
+                    str_contains($cleanKey, 'tortasdestacada') || str_contains($nombreNorm, 'tortasdestacada') => 'tortasdestacadas',
+                    $cleanKey === 'productos' || $nombreNorm === 'productos' => 'productos',
+                    str_contains($cleanKey, 'banerproducto') || str_contains($nombreNorm, 'banerproducto') => 'banerproducto',
+                    str_contains($cleanKey, 'sector') || str_contains($nombreNorm, 'sector') => 'sectores',
+                    str_contains($cleanKey, 'sobrenosotros') || str_contains($nombreNorm, 'sobrenosotros') => 'sobrenosotros',
+                    str_contains($cleanKey, 'elegirnos') || str_contains($nombreNorm, 'elegirnos') => 'elegirnos',
+                    str_contains($cleanKey, 'comocomprar') || str_contains($nombreNorm, 'comocomprar') => 'comocomprar',
+                    str_contains($cleanKey, 'sede') || str_contains($nombreNorm, 'sede') => 'sedes',
+                    str_contains($cleanKey, 'faq') || str_contains($nombreNorm, 'faq') => 'faq',
+                    str_contains($cleanKey, 'tiktok') || str_contains($cleanKey, 'tik-tok') || str_contains($nombreNorm, 'tiktok') => 'tiktok',
+                    str_contains($cleanKey, 'banerpie') || str_contains($nombreNorm, 'banerpie') => 'banerpie',
+                    default => $cleanKey,
+                };
+
+                $isActiva = true;
+                if (isset($visibilidad[$visKey]) && ! (bool) $visibilidad[$visKey]) {
+                    $isActiva = false;
+                } elseif (isset($visibilidad[$cleanKey]) && ! (bool) $visibilidad[$cleanKey]) {
+                    $isActiva = false;
+                } elseif (isset($visibilidad[$key]) && ! (bool) $visibilidad[$key]) {
+                    $isActiva = false;
+                }
+
+                $seccionesData[$key] = [
+                    'slug' => $s->slug,
+                    'nombre' => $s->nombre,
+                    'activa' => $isActiva,
+                    'contenido' => $isActiva ? self::formatearPreguntas($s->preguntas, $respuestas) : [],
+                ];
+            }
+
+            $tiendaIds = $site->tiendas->pluck('id')->all();
+            if (empty($tiendaIds) && $site->tienda_id) {
+                $tiendaIds = [$site->tienda_id];
+            }
+            if (empty($tiendaIds) && $site->plantilla) {
+                $tiendaIds = $site->plantilla->tiendas->pluck('id')->all();
+            }
+
+            $productosQuery = Producto::with(['categoria', 'subcategoria', 'marca', 'variantes', 'tiendas.moneda'])
+                ->where('activo', true);
+
+            if (! empty($tiendaIds)) {
+                $productosQuery->where(function ($q) use ($tiendaIds) {
+                    $q->whereHas('tiendas', fn ($sub) => $sub->whereIn('tiendas.id', $tiendaIds))
+                        ->orWhereIn('tienda_id', $tiendaIds);
+                });
+            } else {
+                $productosQuery->whereRaw('1 = 0');
+            }
+
+            $productos = $productosQuery->orderBy('orden')->orderBy('nombre')->get();
+            $productosDestacados = $productos->where('destacado', true)->values();
+            if ($productosDestacados->isEmpty() && $productos->isNotEmpty()) {
+                $productosDestacados = $productos->take(12)->values();
+            }
+
+            $serviciosSitio = $site->servicios
+                ->where('activo', true)
+                ->map(fn (Servicios $grupo) => [
+                    'id' => $grupo->id,
+                    'nombre' => $grupo->nombre,
+                    'activo' => $grupo->activo,
+                    'servicios' => $grupo->servicios
+                        ->where('activo', true)
+                        ->values()
+                        ->map(fn (Servicio $s) => [
+                            'id' => $s->id,
+                            'titulo' => $s->titulo,
+                            'subtitulo' => $s->subtitulo,
+                            'descripcion' => $s->descripcion,
+                            'descripcioncorta' => $s->descripcioncorta,
+                            'lista' => $s->lista_array,
+                            'icono' => $s->icono,
+                            'imagen' => $s->imagen ? asset('storage/'.$s->imagen) : null,
+                            'boton' => $s->boton,
+                            'url' => $s->url,
+                            'orden' => $s->orden,
+                        ])
+                        ->toArray(),
+                ])
+                ->values()
+                ->toArray();
+
+            $marcas = $site->marcas->where('activa', true);
+            if ($marcas->isEmpty() && $site->plantilla) {
+                $marcas = $site->plantilla->marcas->where('activa', true);
+            }
+
+            $marcasSitio = $marcas
+                ->values()
+                ->map(fn (Marca $m) => [
+                    'id' => $m->id,
+                    'titulo' => $m->titulo,
+                    'slug' => $m->slug,
+                    'imagen' => $m->imagen ? asset('storage/'.$m->imagen) : null,
+                    'descripcion' => $m->descripcion,
+                ])
+                ->toArray();
+
+            $marcasCatalogo = Marca::query()
+                ->where('activa', true)
+                ->orderBy('orden')
+                ->orderBy('titulo')
+                ->get()
+                ->map(fn (Marca $m) => [
+                    'id' => $m->id,
+                    'titulo' => $m->titulo,
+                    'nombre' => $m->titulo,
+                    'slug' => $m->slug,
+                    'imagen' => $m->imagen ? asset('storage/'.$m->imagen) : null,
+                    'descripcion' => $m->descripcion,
+                ])
+                ->toArray();
+
+            $seccionesArray = $seccionesNav
+                ->map(fn (Seccion $s): array => [
+                    'slug' => $s->slug,
+                    'nombre' => $s->nombre,
+                    'orden' => $s->orden !== null ? (int) $s->orden : 99,
+                ])
+                ->values()
+                ->toArray();
+
+            $prodOrden = isset($estilos['seccion_productos']['orden']) && $estilos['seccion_productos']['orden'] !== '' && $estilos['seccion_productos']['orden'] !== null
+                ? (int) $estilos['seccion_productos']['orden']
+                : 3;
+
+            $hasProductosInNav = collect($seccionesArray)->contains(
+                fn ($s) => in_array(strtolower($s['slug'] ?? ''), ['productos', 'tienda', 'tiendas'])
+            );
+            $prodVisible = ! isset($visibilidad['productos']) || (bool) $visibilidad['productos'];
+            if ($prodVisible && ! empty($tiendaIds) && ! $hasProductosInNav) {
+                $seccionesArray[] = [
+                    'slug' => 'productos',
+                    'nombre' => 'Productos',
+                    'orden' => $prodOrden,
+                ];
+            } elseif (! $prodVisible) {
+                $seccionesArray = array_values(array_filter($seccionesArray, fn ($s) => ! in_array(strtolower($s['slug'] ?? ''), ['productos', 'tienda', 'tiendas'])));
+            } else {
+                foreach ($seccionesArray as &$sec) {
+                    if (in_array(strtolower($sec['slug'] ?? ''), ['productos', 'tienda', 'tiendas'])) {
+                        $sec['orden'] = $prodOrden;
+                    }
+                }
+                unset($sec);
+            }
+
+            $servOrden = isset($estilos['seccion_servicios']['orden']) && $estilos['seccion_servicios']['orden'] !== '' && $estilos['seccion_servicios']['orden'] !== null
+                ? (int) $estilos['seccion_servicios']['orden']
+                : 6;
+
+            $hasServiciosInNav = collect($seccionesArray)->contains(
+                fn ($s) => in_array(strtolower($s['slug'] ?? ''), ['servicios', 'servicio'])
+            );
+            $servVisible = ! isset($visibilidad['servicios']) || (bool) $visibilidad['servicios'];
+            if ($servVisible && ! empty($serviciosSitio) && ! $hasServiciosInNav) {
+                $seccionesArray[] = [
+                    'slug' => 'servicios',
+                    'nombre' => 'Servicios',
+                    'orden' => $servOrden,
+                ];
+            } elseif (! $servVisible) {
+                $seccionesArray = array_values(array_filter($seccionesArray, fn ($s) => ! in_array(strtolower($s['slug'] ?? ''), ['servicios', 'servicio'])));
+            } else {
+                foreach ($seccionesArray as &$sec) {
+                    if (in_array(strtolower($sec['slug'] ?? ''), ['servicios', 'servicio'])) {
+                        $sec['orden'] = $servOrden;
+                    }
+                }
+                unset($sec);
+            }
+
+            $catalogoConfig = $estilos['catalogo'] ?? [];
+            if (! empty($catalogoConfig['activo'])) {
+                $catOrden = isset($catalogoConfig['orden']) && $catalogoConfig['orden'] !== ''
+                    ? (int) $catalogoConfig['orden']
+                    : 98;
+                $catTitulo = ! empty($catalogoConfig['titulo']) ? $catalogoConfig['titulo'] : 'Catálogo';
+
+                $hasCatalogoInNav = collect($seccionesArray)->contains(
+                    fn ($s) => strtolower($s['slug'] ?? '') === 'catalogo'
+                );
+                if (! $hasCatalogoInNav) {
+                    $seccionesArray[] = [
+                        'slug' => 'catalogo',
+                        'nombre' => $catTitulo,
+                        'orden' => $catOrden,
+                        'isCatalogo' => true,
+                    ];
+                } else {
+                    foreach ($seccionesArray as &$sec) {
+                        if (strtolower($sec['slug'] ?? '') === 'catalogo') {
+                            $sec['isCatalogo'] = true;
+                            $sec['orden'] = $catOrden;
+                        }
+                    }
+                    unset($sec);
+                }
+            }
+
+            $marcasOrden = isset($estilos['seccion_marcas']['orden']) && $estilos['seccion_marcas']['orden'] !== '' && $estilos['seccion_marcas']['orden'] !== null
+                ? (int) $estilos['seccion_marcas']['orden']
+                : 4;
+
+            $hasMarcasInNav = collect($seccionesArray)->contains(
+                fn ($s) => in_array(strtolower($s['slug'] ?? ''), ['marcas', 'marca'])
+            );
+            $marcasVisible = ! isset($visibilidad['marcas']) || (bool) $visibilidad['marcas'];
+            $hasMarcasDisponibles = (! empty($marcasCatalogo) && count($marcasCatalogo) > 0)
+                || (! empty($marcasSitio) && count($marcasSitio) > 0);
+
+            if ($marcasVisible && $hasMarcasDisponibles && ! $hasMarcasInNav) {
+                $seccionesArray[] = [
+                    'slug' => 'marcas',
+                    'nombre' => 'Marcas',
+                    'orden' => $marcasOrden,
+                ];
+            } elseif (! $marcasVisible) {
+                $seccionesArray = array_values(array_filter($seccionesArray, fn ($s) => ! in_array(strtolower($s['slug'] ?? ''), ['marcas', 'marca'])));
+            } else {
+                foreach ($seccionesArray as &$sec) {
+                    if (in_array(strtolower($sec['slug'] ?? ''), ['marcas', 'marca'])) {
+                        $sec['orden'] = $marcasOrden;
+                    }
+                }
+                unset($sec);
+            }
+
+            foreach ($seccionesArray as &$sec) {
+                $slugLower = strtolower($sec['slug'] ?? '');
+                if (in_array($slugLower, ['contacto', 'contactos']) && ($sec['orden'] === 5 || $sec['orden'] === 8 || empty($sec['orden']))) {
+                    $sec['orden'] = 7;
+                }
+            }
+            unset($sec);
+
+            usort($seccionesArray, fn ($a, $b) => ($a['orden'] ?? 99) <=> ($b['orden'] ?? 99));
+
+            $heroPreload = null;
+            $heroSecData = $seccionesData['hero'] ?? $seccionesData['inicio'] ?? null;
+            if ($heroSecData && ! empty($heroSecData['contenido'])) {
+                foreach ($heroSecData['contenido'] as $cItem) {
+                    if (in_array(strtolower($cItem['label'] ?? ''), ['imagenes', 'imagen', 'img_seccion1'])) {
+                        $rawVal = $cItem['valor'] ?? null;
+                        $firstSlide = is_array($rawVal) ? ($rawVal[0] ?? null) : $rawVal;
+                        if ($firstSlide) {
+                            $extractUrl = function ($v) {
+                                if (is_string($v)) {
+                                    return trim($v);
+                                }
+                                if (is_array($v)) {
+                                    return is_string($v[0] ?? null) ? trim($v[0]) : null;
+                                }
+
+                                return null;
+                            };
+                            if (is_array($firstSlide)) {
+                                $pc = $extractUrl($firstSlide['Imagen_pc'] ?? $firstSlide['imagen_pc'] ?? $firstSlide['pc'] ?? $firstSlide['imagen'] ?? null);
+                                $cel = $extractUrl($firstSlide['Imagen_cel'] ?? $firstSlide['imagen_cel'] ?? $firstSlide['cel'] ?? null);
+                                $heroPreload = [
+                                    'pc' => $pc,
+                                    'cel' => $cel ?: $pc,
+                                ];
+                            } elseif (is_string($firstSlide)) {
+                                $heroPreload = [
+                                    'pc' => trim($firstSlide),
+                                    'cel' => trim($firstSlide),
+                                ];
+                            }
+                        }
+                        break;
+                    }
+                }
+            }
+
+            $seccionesNavSerialized = $seccionesNav
+                ->map(fn (Seccion $s): array => [
+                    'id' => $s->id,
+                    'slug' => $s->slug,
+                    'nombre' => $s->nombre,
+                    'contenidoFallback' => self::formatearPreguntas($s->preguntas, $respuestas),
+                ])
+                ->values()
+                ->all();
+
+            return [
+                'component' => self::paginaPlantilla($site->plantilla),
+                'site' => [
+                    'id' => $site->id,
+                    'nombre' => $site->nombre,
+                    'slug' => $site->slug,
+                    'imagen' => $site->imagen ? asset('storage/'.$site->imagen) : null,
+                    'plantilla_id' => $site->plantilla_id,
+                ],
+                'siteSeoAttrs' => [
+                    'nombre' => $site->nombre,
+                    'imagen' => $site->imagen,
+                    'estilos' => $site->estilos,
+                ],
+                'tieneTienda' => ! empty($tiendaIds),
+                'estilos' => $estilos,
+                'visibilidad' => $visibilidad,
+                'seccionesNav' => $seccionesNavSerialized,
+                'seccionesArray' => $seccionesArray,
+                'seccionesData' => $seccionesData,
+                'productos' => ProductoResource::collection($productos)->resolve(),
+                'productosDestacados' => ProductoResource::collection($productosDestacados)->resolve(),
+                'serviciosSitio' => $serviciosSitio,
+                'marcasSitio' => $marcasSitio,
+                'marcasCatalogo' => $marcasCatalogo,
+                'heroPreload' => $heroPreload,
+            ];
+        });
     }
 
     private function findSite(?string $dominioOrSlug = null, ?string $siteSlug = null): Site
