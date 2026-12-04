@@ -1,6 +1,5 @@
 import { useEffect, useState, useMemo, useRef, Fragment } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
-import { motion, AnimatePresence } from 'framer-motion';
 import DynamicIcon from '@/components/DynamicIcon';
 import { useCartStore } from '@/stores/useCartStore';
 import CartOffcanvas from '@/components/CartOffcanvas';
@@ -558,12 +557,15 @@ export default function Header({ site, dominio, siteSlug, secciones, seccionActi
                                 const iconName = item.icono || item.icon;
                                 const rawTextVal = item.texto || '';
                                 const textVal = typeof rawTextVal === 'string' ? rawTextVal.replace(/\s*\r?\n\s*/g, ' / ') : rawTextVal;
-                                const isLink = typeof rawTextVal === 'string' && (rawTextVal.includes('.com') || rawTextVal.startsWith('http'));
+                                const isEmail = typeof rawTextVal === 'string' && rawTextVal.includes('@') && !rawTextVal.startsWith('http');
+                                const isLink = !isEmail && typeof rawTextVal === 'string' && (rawTextVal.includes('.com') || rawTextVal.startsWith('http'));
                                 const isPhone = iconName === 'FaWhatsapp' || iconName === 'FaPhone';
                                 const cleanDigits = typeof rawTextVal === 'string' ? rawTextVal.replace(/\D/g, '') : '';
-                                const href = isLink
-                                    ? (rawTextVal.startsWith('http') ? rawTextVal : `https://${rawTextVal}`)
-                                    : (isPhone ? (iconName === 'FaWhatsapp' ? `https://wa.me/${cleanDigits}` : `tel:${cleanDigits}`) : null);
+                                const href = isEmail
+                                    ? `mailto:${rawTextVal.trim()}`
+                                    : isLink
+                                        ? (rawTextVal.startsWith('http') ? rawTextVal : `https://${rawTextVal}`)
+                                        : (isPhone ? (iconName === 'FaWhatsapp' ? `https://wa.me/${cleanDigits}` : `tel:${cleanDigits}`) : null);
 
                                 const content = (
                                     <div className={`group flex items-center gap-1.5 transition-colors ${isTransparentMode
@@ -918,17 +920,12 @@ export default function Header({ site, dominio, siteSlug, secciones, seccionActi
                 </div>
 
                 {/* 4. MEGA MENU DESPLEGABLE EN HOVER CON ESTILO SODIMAC / RETAIL */}
-                <AnimatePresence>
-                    {isMegaMenuOpen && (
-                        <motion.div
-                            initial={{ opacity: 0, y: 8 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: 6 }}
-                            transition={{ duration: 0.2, ease: 'easeOut' }}
-                            onMouseEnter={handleMouseEnterMega}
-                            onMouseLeave={handleMouseLeaveMega}
-                            className="absolute top-full left-0 w-full bg-white border-t border-b border-gray-200/80 shadow-2xl z-50 text-gray-800 backdrop-blur-xl"
-                        >
+                {isMegaMenuOpen && (
+                    <div
+                        onMouseEnter={handleMouseEnterMega}
+                        onMouseLeave={handleMouseLeaveMega}
+                        className="absolute top-full left-0 w-full bg-white border-t border-b border-gray-200/80 shadow-2xl z-50 text-gray-800 backdrop-blur-xl transition-all duration-200 ease-out"
+                    >
                             <div className="max-w-7xl mx-auto flex min-h-[380px] max-h-[540px] overflow-hidden">
                                 {/* COLUMNA IZQUIERDA: PESTAÑAS Y LISTADO (CATEGORÍAS Y MARCAS) */}
                                 <div className="w-64 sm:w-72 bg-gray-50/90 border-r border-gray-200/70 p-3 overflow-y-auto shrink-0 space-y-2">
@@ -1409,9 +1406,8 @@ export default function Header({ site, dominio, siteSlug, secciones, seccionActi
                                     )}
                                 </div>
                             </div>
-                        </motion.div>
-                    )}
-                </AnimatePresence>
+                    </div>
+                )}
 
                 {/* PANEL DESPLEGABLE DE BÚSQUEDA MÓVIL */}
                 {mobileSearchOpen && (
