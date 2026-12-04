@@ -322,7 +322,10 @@ export default function FloatingWhatsApp({ site, dominio, siteSlug, seccionesDat
                         <>
                             <DynamicIcon name="FaWhatsapp" className="h-7 w-7 text-white" />
                             {/* BADGE DE NOTIFICACIÓN */}
-                            <span className="absolute -top-3.5 -right-3.5 flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-[10px] font-extrabold text-white shadow-md border-2 border-white">
+                            <span
+                                aria-hidden="true"
+                                className="absolute -top-3.5 -right-3.5 flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-[10px] font-extrabold text-white shadow-md border-2 border-white"
+                            >
                                 1
                             </span>
                         </>

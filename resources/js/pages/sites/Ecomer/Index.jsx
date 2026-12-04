@@ -1,10 +1,11 @@
 import { useEffect, useState, lazy, Suspense } from 'react';
 import { Head } from '@inertiajs/react';
 import Header from './shared/Header';
-import Footer from './shared/Footer';
-import FloatingWhatsApp from './shared/FloatingWhatsApp';
-import FloatingSocialBar from './shared/FloatingSocialBar';
 import SectionInicio from './components/Inicio/SectionInicio';
+
+const Footer = lazy(() => import('./shared/Footer'));
+const FloatingWhatsApp = lazy(() => import('./shared/FloatingWhatsApp'));
+const FloatingSocialBar = lazy(() => import('./shared/FloatingSocialBar'));
 
 const SectionProductos = lazy(() => import('./components/Productos/SectionProductos'));
 const SectionServicios = lazy(() => import('./components/Servicios/SectionServicios'));
@@ -298,19 +299,20 @@ export default function Ecomer({
                     )}
                 </Suspense>
 
-                <Footer
-                    site={site}
-                    dominio={dominio}
-                    siteSlug={siteSlug}
-                    secciones={secciones}
-                    seccionActiva={seccionActiva}
-                    seccionesData={seccionesData}
-                    estilos={estilos}
-                    productos={productos}
-                />
-
-                <FloatingWhatsApp site={site} dominio={dominio} siteSlug={siteSlug} seccionesData={seccionesData} estilos={estilos} />
-                <FloatingSocialBar site={site} dominio={dominio} siteSlug={siteSlug} seccionesData={seccionesData} estilos={estilos} />
+                <Suspense fallback={null}>
+                    <Footer
+                        site={site}
+                        dominio={dominio}
+                        siteSlug={siteSlug}
+                        secciones={secciones}
+                        seccionActiva={seccionActiva}
+                        seccionesData={seccionesData}
+                        estilos={estilos}
+                        productos={productos}
+                    />
+                    <FloatingWhatsApp site={site} dominio={dominio} siteSlug={siteSlug} seccionesData={seccionesData} estilos={estilos} />
+                    <FloatingSocialBar site={site} dominio={dominio} siteSlug={siteSlug} seccionesData={seccionesData} estilos={estilos} />
+                </Suspense>
             </div>
         </>
     );
