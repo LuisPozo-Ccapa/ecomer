@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Services\ImageUploadService;
+use App\Services\SiteCacheService;
 use Filament\Forms\Components\FileUpload;
 use Filament\Support\Facades\FilamentView;
 use Filament\View\PanelsRenderHook;
@@ -42,6 +43,42 @@ class AppServiceProvider extends ServiceProvider
 
         // Registro de Observers para gestión segura de archivos físicos en disco
         \App\Models\Producto::observe(\App\Observers\ProductoObserver::class);
+
+        // Invalidación automática de caché pública (TTFB) al modificar contenido en Filament/BD
+        $invalidateCache = static function (object $model): void {
+            if ($model instanceof \App\Models\Site) {
+                SiteCacheService::bumpSite($model->id);
+                SiteCacheService::bumpAll();
+
+                return;
+            }
+
+            if (isset($model->site_id) && $model->site_id) {
+                SiteCacheService::bumpSite($model->site_id);
+
+                return;
+            }
+
+            SiteCacheService::bumpAll();
+        };
+
+        foreach ([
+            \App\Models\Site::class,
+            \App\Models\Respuesta::class,
+            \App\Models\Seccion::class,
+            \App\Models\Pregunta::class,
+            \App\Models\Plantilla::class,
+            \App\Models\Producto::class,
+            \App\Models\Categoria::class,
+            \App\Models\Subcategoria::class,
+            \App\Models\Marca::class,
+            \App\Models\Servicio::class,
+            \App\Models\Servicios::class,
+            \App\Models\ProductoTienda::class,
+        ] as $modelClass) {
+            $modelClass::saved($invalidateCache);
+            $modelClass::deleted($invalidateCache);
+        }
 
         // Asegurar que las carpetas de subida temporal de Livewire existan y tengan permisos
         $tmpDirectories = [
