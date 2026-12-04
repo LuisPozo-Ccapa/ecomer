@@ -1904,26 +1904,74 @@ class PlantillaForm
         $lbl = strtolower(trim((string) $label));
 
         if (str_contains($slug, 'sector')) {
-            return '📐 Medida óptima: 900 × 900 px (1:1, a sangre completa sin bordes). WebP, máx. 5 MB.';
-        }
-
-        if (str_contains($slug, 'oferta') || str_contains($slug, 'banner') || str_contains($lbl, 'banner')) {
-            return '📐 Medida óptima: 1200 × 450 px (panorámica). WebP, máx. 5 MB.';
-        }
-
-        if (str_contains($slug, 'marca') || str_contains($lbl, 'logo')) {
-            return '📐 Medida óptima: 400 × 200 px (2:1, fondo transparente). WebP, máx. 5 MB.';
-        }
-
-        if (str_contains($slug, 'nosotros') || str_contains($slug, 'historia') || str_contains($slug, 'elegirnos') || str_contains($slug, 'propuesta')) {
-            return '📐 Medida óptima: 1000 × 800 px (o 800 × 800 px). WebP, máx. 5 MB.';
+            return '📐 Medida óptima: 900 × 900 px (1:1). WebP, máx. 5 MB.';
         }
 
         if (str_contains($slug, 'galeria') || str_contains($lbl, 'galeria')) {
-            return '📐 Medida óptima: 1000 × 1000 px (1:1). WebP, máx. 5 MB.';
+            return '📐 Medida óptima: 750 × 320 px (o 1500 × 640 px para Retina). WebP, máx. 5 MB.';
         }
 
-        return '📐 Medida recomendada: 1200 × 800 px (o 1000 × 1000 px según bloque). WebP, máx. 5 MB.';
+        if (str_contains($slug, 'marca') || str_contains($lbl, 'logo')) {
+            return '📐 Medida óptima: 400 × 125 px (área visible 196 × 61 px, fondo transparente). WebP, máx. 5 MB.';
+        }
+
+        if (str_contains($slug, 'oferta')) {
+            return '📐 Medida óptima: 720 × 800 px. WebP, máx. 5 MB.';
+        }
+
+        if (str_contains($slug, 'banerpie') || str_contains($slug, 'banner-pie') || str_contains($lbl, 'pie')) {
+            return '📐 Medida óptima: 1920 × 385 px. WebP, máx. 5 MB.';
+        }
+
+        if (str_contains($slug, 'sobrenosotros') || str_contains($slug, 'sobre-nosotros')) {
+            return '📐 Medida óptima: 420 × 525 px (proporción 4:5). WebP, máx. 5 MB.';
+        }
+
+        if (str_contains($slug, 'comocomprar') || str_contains($slug, 'como-comprar')) {
+            return '📐 Medida óptima: 480 × 330 px (proporción 16:11). WebP, máx. 5 MB.';
+        }
+
+        if (str_contains($slug, 'sede') || str_contains($slug, 'sucursal')) {
+            return '📐 Medida óptima: 655 × 400 px. WebP, máx. 5 MB.';
+        }
+
+        if (str_contains($slug, 'faq') || str_contains($slug, 'pregunta')) {
+            return '📐 Medida óptima: 400 × 500 px (proporción 4:5). WebP, máx. 5 MB.';
+        }
+
+        if (str_contains($slug, 'mision') || str_contains($slug, 'vision') || str_contains($lbl, 'mision') || str_contains($lbl, 'vision')) {
+            return '📐 Medida óptima: 575 × 320 px (o 1150 × 640 px). WebP, máx. 5 MB.';
+        }
+
+        if (str_contains($slug, 'elegirnos') || str_contains($slug, 'propuesta')) {
+            return '📐 Medida óptima: 334 × 334 px (o 670 × 670 px, 1:1). WebP, máx. 5 MB.';
+        }
+
+        if (str_contains($slug, 'nosotros') || str_contains($slug, 'historia')) {
+            return '📐 Medida óptima: 1920 × 950 px (portada) o 575 × 320 px (tarjetas). WebP, máx. 5 MB.';
+        }
+
+        if (str_contains($slug, 'proceso') || str_contains($lbl, 'proceso')) {
+            return '📐 Medida óptima: 1920 × 495 px. WebP, máx. 5 MB.';
+        }
+
+        if (str_contains($slug, 'video') || str_contains($lbl, 'soluciones')) {
+            return '📐 Medida óptima: 1540 × 660 px. WebP, máx. 5 MB.';
+        }
+
+        if (str_contains($slug, 'servicio')) {
+            return '📐 Medida óptima: 1920 × 570 px (portada) o 800 × 600 px (4:3 en tarjetas). WebP, máx. 5 MB.';
+        }
+
+        if (str_contains($slug, 'contacto')) {
+            return '📐 Medida óptima: 1920 × 540 px. WebP, máx. 5 MB.';
+        }
+
+        if (str_contains($slug, 'inicio') || str_contains($slug, 'hero') || str_contains($slug, 'banner') || str_contains($lbl, 'banner')) {
+            return '📐 Medida óptima: 1376 × 768 px (16:9) o 1920 × 1080 px. WebP, máx. 5 MB.';
+        }
+
+        return '📐 Medida recomendada: 1200 × 800 px. WebP, máx. 5 MB.';
     }
 
     /**
