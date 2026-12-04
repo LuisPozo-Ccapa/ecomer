@@ -10,9 +10,10 @@ class ImageOptimizerService
      * @param  string  $filePath  Ruta absoluta del archivo de imagen
      * @param  int  $maxWidth  Ancho máximo en px (default 1920)
      * @param  int  $maxSizeKb  Peso máximo en KB (default 400)
+     * @param  int  $minQuality  Calidad mínima permitida para evitar degradación visual (default 45)
      * @return array Resultado del proceso
      */
-    public static function optimizeImage(string $filePath, int $maxWidth = 1920, int $maxSizeKb = 400): array
+    public static function optimizeImage(string $filePath, int $maxWidth = 1920, int $maxSizeKb = 400, int $minQuality = 45): array
     {
         $defaultResult = [
             'success' => false,
@@ -43,6 +44,7 @@ class ImageOptimizerService
                 $filePath = '.var_export($filePath, true).';
                 $maxWidth = '.(int) $maxWidth.';
                 $maxSizeBytes = '.(int) $maxSizeBytes.';
+                $minQuality = '.(int) max(45, min(85, $minQuality)).';
                 $cwebpBin = '.var_export($cwebpBin, true).';
                 $dwebpBin = '.var_export($dwebpBin, true).';
 
@@ -123,12 +125,12 @@ class ImageOptimizerService
                         @unlink($tmp);
                     }
 
-                    if ($quality > 45) {
-                        $quality -= 15;
+                    if ($quality > $minQuality) {
+                        $quality = max($minQuality, $quality - 15);
                     } else {
                         $w = (int) max(100, round($w * 0.85));
                         $h = (int) max(100, round($h * 0.85));
-                        $quality = 75;
+                        $quality = max($minQuality, 75);
                     }
                 }
 
@@ -334,13 +336,14 @@ class ImageOptimizerService
                 @unlink($tmpFile);
             }
 
-            // Reducir calidad o dimensiones progresivamente
-            if ($quality > 45) {
-                $quality -= 15;
+            // Reducir calidad o dimensiones progresivamente respetando el piso mínimo de nitidez
+            $effectiveMinQuality = max(45, min(85, $minQuality));
+            if ($quality > $effectiveMinQuality) {
+                $quality = max($effectiveMinQuality, $quality - 15);
             } else {
                 $currentWidth = (int) max(100, round($currentWidth * 0.85));
                 $currentHeight = (int) max(100, round($currentHeight * 0.85));
-                $quality = 75;
+                $quality = max($effectiveMinQuality, 75);
             }
         }
 
