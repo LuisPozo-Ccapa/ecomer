@@ -7,11 +7,11 @@ import MarcasSection from './subcomponents/MarcasSection';
 import CategoriaSection from './subcomponents/CategoriaSection';
 import ProductosDestacadosSection from './subcomponents/ProductosDestacadosSection';
 import SectoresSection from './subcomponents/SectoresSection';
-import SobreNosotrosInicioSection from './subcomponents/SobreNosotrosInicioSection';
-import ComoComprarSection from './subcomponents/ComoComprarSection';
-import SedesSection from './subcomponents/SedesSection';
-import FaqSection from './subcomponents/FaqSection';
 
+const SobreNosotrosInicioSection = lazy(() => import('./subcomponents/SobreNosotrosInicioSection'));
+const ComoComprarSection = lazy(() => import('./subcomponents/ComoComprarSection'));
+const SedesSection = lazy(() => import('./subcomponents/SedesSection'));
+const FaqSection = lazy(() => import('./subcomponents/FaqSection'));
 const TikTokSection = lazy(() => import('./subcomponents/TikTokSection'));
 const BanerPieSection = lazy(() => import('./subcomponents/BanerPieSection'));
 
@@ -120,19 +120,19 @@ export default function SectionInicio({
             <div className="content-auto">
                 <SectoresSection seccionData={sectores} />
             </div>
-            <div className="content-auto">
-                <SobreNosotrosInicioSection seccionData={sobreNosotros} />
-            </div>
-            <div className="content-auto">
-                <ComoComprarSection seccionData={comoComprar} />
-            </div>
-            <div className="content-auto">
-                <SedesSection seccionData={sedes} />
-            </div>
-            <div className="content-auto">
-                <FaqSection seccionData={faq} />
-            </div>
             <Suspense fallback={null}>
+                <div className="content-auto">
+                    <SobreNosotrosInicioSection seccionData={sobreNosotros} />
+                </div>
+                <div className="content-auto">
+                    <ComoComprarSection seccionData={comoComprar} />
+                </div>
+                <div className="content-auto">
+                    <SedesSection seccionData={sedes} />
+                </div>
+                <div className="content-auto">
+                    <FaqSection seccionData={faq} />
+                </div>
                 <TikTokSection seccionData={tiktok} />
                 <BanerPieSection seccionData={banerpie} />
             </Suspense>

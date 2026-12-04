@@ -1,13 +1,22 @@
-import { motion } from 'framer-motion';
-import { Swiper, SwiperSlide } from 'swiper/react';
-import { Autoplay, Pagination, EffectFade } from 'swiper/modules';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import DynamicIcon from '@/components/DynamicIcon';
 
-import 'swiper/css';
-import 'swiper/css/pagination';
-import 'swiper/css/effect-fade';
+const HeroSwiper = lazy(() => import('./HeroSwiper'));
 
 export default function HeroSection({ seccionData, site }) {
+    const [enableSwiper, setEnableSwiper] = useState(false);
+
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+        const activate = () => setEnableSwiper(true);
+        if ('requestIdleCallback' in window) {
+            const id = window.requestIdleCallback(activate, { timeout: 600 });
+            return () => window.cancelIdleCallback(id);
+        }
+        const timer = window.setTimeout(activate, 120);
+        return () => window.clearTimeout(timer);
+    }, []);
+
     if (!seccionData) return null;
 
     const siteNombre = site?.nombre || '';
@@ -177,31 +186,14 @@ export default function HeroSection({ seccionData, site }) {
         <section id="inicio" className="scroll-mt-10 relative w-full overflow-hidden bg-slate-950 aspect-[1221/2161] sm:aspect-[16/9]">
             {/* Contenedor de imágenes / carrusel */}
             <div className={`w-full ${hasTextContent ? 'relative' : 'relative h-auto'}`}>
-                {slides.length > 1 ? (
-                    <Swiper
-                        modules={[Autoplay, Pagination, EffectFade]}
-                        effect="fade"
-                        fadeEffect={{ crossFade: true }}
-                        loop={slides.length >= 3}
-                        autoplay={{ delay: 4500, disableOnInteraction: false }}
-                        pagination={{ clickable: true }}
-                        className="hero-swiper w-full h-auto"
-                    >
-                        {slides.map((slide, idx) => (
-                            <SwiperSlide key={idx} className="relative w-full h-auto overflow-hidden bg-slate-950">
-                                {renderResponsiveImage(slide, idx)}
-                            </SwiperSlide>
-                        ))}
-                    </Swiper>
-                ) : slides.length === 1 ? (
-                    <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ duration: 0.6, ease: 'easeOut' }}
-                        className="w-full h-auto"
-                    >
+                {slides.length > 1 && enableSwiper ? (
+                    <Suspense fallback={<div className="w-full h-auto">{renderResponsiveImage(slides[0], 0)}</div>}>
+                        <HeroSwiper slides={slides} renderResponsiveImage={renderResponsiveImage} />
+                    </Suspense>
+                ) : slides.length >= 1 ? (
+                    <div className="w-full h-auto">
                         {renderResponsiveImage(slides[0], 0)}
-                    </motion.div>
+                    </div>
                 ) : (
                     <div className="w-full aspect-[1221/2161] sm:aspect-[16/9] bg-gradient-to-br from-[#0a172c] via-[#0f2240] to-[#1e3a6a] flex flex-col items-center justify-center p-6 text-white text-center relative overflow-hidden">
                         <div className="pointer-events-none absolute inset-0 opacity-10 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:20px_20px]" />
