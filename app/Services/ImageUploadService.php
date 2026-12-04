@@ -11,23 +11,64 @@ use WebPConvert\WebPConvert;
 class ImageUploadService
 {
     /**
+     * Devuelve el perfil óptimo (maxWidth, maxSizeKb, minQuality) según el directorio de destino.
+     *
+     * @return array{maxWidth: int, maxSizeKb: int, minQuality: int}
+     */
+    public static function profileForDirectory(string $directory): array
+    {
+        $dir = strtolower($directory);
+
+        if (str_contains($dir, 'marcas')) {
+            return ['maxWidth' => 400, 'maxSizeKb' => 60, 'minQuality' => 80];
+        }
+
+        if (str_contains($dir, 'productos') || str_contains($dir, 'variantes')) {
+            return ['maxWidth' => 800, 'maxSizeKb' => 100, 'minQuality' => 80];
+        }
+
+        if (str_contains($dir, 'categorias') || str_contains($dir, 'subcategorias')) {
+            return ['maxWidth' => 600, 'maxSizeKb' => 80, 'minQuality' => 80];
+        }
+
+        if (str_contains($dir, 'servicios')) {
+            return ['maxWidth' => 800, 'maxSizeKb' => 120, 'minQuality' => 78];
+        }
+
+        return ['maxWidth' => 1920, 'maxSizeKb' => 180, 'minQuality' => 75];
+    }
+
+    /**
      * Process an uploaded file, limit size and convert to WebP format.
      */
     public static function processAndSave(
         TemporaryUploadedFile $file,
         string $directory = 'uploads',
         string $disk = 'public',
-        int $maxWidth = 1920,
-        int $maxSizeKb = 800
+        ?int $maxWidth = null,
+        ?int $maxSizeKb = null,
+        ?int $minQuality = null
     ): string {
         $directory = trim($directory, '/');
+        $profile = self::profileForDirectory($directory);
+        $maxWidth ??= $profile['maxWidth'];
+        $maxSizeKb ??= $profile['maxSizeKb'];
+        $minQuality ??= $profile['minQuality'];
 
         try {
             $realPath = self::getAbsoluteFilePath($file);
 
             if ($realPath && file_exists($realPath) && is_file($realPath) && filesize($realPath) > 0) {
-                // Si el archivo ya es WebP, conservarlo íntegro sin redimensionar ni recomprimir
+                // Si el archivo ya es WebP y cumple dimensiones y peso, conservarlo íntegro; si excede, optimizarlo
                 if (self::isAlreadyWebp($file, $realPath)) {
+                    $info = @getimagesize($realPath);
+                    $currW = is_array($info) ? (int) ($info[0] ?? 0) : 0;
+                    $currSize = (int) filesize($realPath);
+
+                    if ($currW > $maxWidth || $currSize > ($maxSizeKb * 1024)) {
+                        ImageOptimizerService::optimizeImage($realPath, $maxWidth, $maxSizeKb, $minQuality);
+                    }
+
                     $contents = @file_get_contents($realPath);
                     if (is_string($contents) && strlen($contents) > 0) {
                         $filename = Str::random(40).'.webp';
@@ -40,14 +81,14 @@ class ImageUploadService
                     }
                 }
 
-                // Optimizar la imagen temporal a resolución Full HD (max 1920px) manteniendo alta nitidez
-                ImageOptimizerService::optimizeImage($realPath, $maxWidth, $maxSizeKb);
+                // Optimizar la imagen temporal manteniendo alta nitidez
+                ImageOptimizerService::optimizeImage($realPath, $maxWidth, $maxSizeKb, $minQuality);
 
                 $tmpWebp = sys_get_temp_dir().'/'.Str::random(40).'.webp';
 
                 if (self::convertToWebp($realPath, $tmpWebp, 85)) {
                     if (file_exists($tmpWebp) && is_file($tmpWebp) && filesize($tmpWebp) > 0) {
-                        ImageOptimizerService::optimizeImage($tmpWebp, $maxWidth, $maxSizeKb);
+                        ImageOptimizerService::optimizeImage($tmpWebp, $maxWidth, $maxSizeKb, $minQuality);
                         $contents = @file_get_contents($tmpWebp);
                         if (is_string($contents) && strlen($contents) > 0) {
                             $filename = Str::random(40).'.webp';
