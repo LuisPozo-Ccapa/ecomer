@@ -41,15 +41,6 @@
       "_DynamicIcon-C7HPmW5A.js"
     ]
   },
-  "_ComoComprarSection-CV4h0seg.js": {
-    "file": "assets/ComoComprarSection-CV4h0seg.js",
-    "name": "ComoComprarSection",
-    "imports": [
-      "_rolldown-runtime-BWaJ3C7D.js",
-      "_vendor-inertia-BCyGzrYZ.js",
-      "_vendor-framer-motion-Brhgw_zz.js"
-    ]
-  },
   "_ContactoSection-HsA8AZ_S.js": {
     "file": "assets/ContactoSection-HsA8AZ_S.js",
     "name": "ContactoSection",
@@ -77,15 +68,6 @@
       "_vendor-react-icons-DB-ZOtwU.js"
     ]
   },
-  "_FaqSection-CRa4LZBQ.js": {
-    "file": "assets/FaqSection-CRa4LZBQ.js",
-    "name": "FaqSection",
-    "imports": [
-      "_rolldown-runtime-BWaJ3C7D.js",
-      "_vendor-framer-motion-Brhgw_zz.js",
-      "_vendor-react-icons-DB-ZOtwU.js"
-    ]
-  },
   "_FloatingSocialBar-BmxK30cx.js": {
     "file": "assets/FloatingSocialBar-BmxK30cx.js",
     "name": "FloatingSocialBar",
@@ -105,6 +87,19 @@
       "_SectionPlaceholderGuide-DBBAiwBG.js"
     ]
   },
+  "_HeroSection-Bj5pWkj5.js": {
+    "file": "assets/HeroSection-Bj5pWkj5.js",
+    "name": "HeroSection",
+    "imports": [
+      "_rolldown-runtime-BWaJ3C7D.js",
+      "_vendor-inertia-BCyGzrYZ.js",
+      "_vendor-framer-motion-Brhgw_zz.js",
+      "_DynamicIcon-C7HPmW5A.js"
+    ],
+    "dynamicImports": [
+      "resources/js/pages/sites/Ecomer/components/Inicio/subcomponents/HeroSwiper.jsx"
+    ]
+  },
   "_HeroSection-Cz5pGwzH.js": {
     "file": "assets/HeroSection-Cz5pGwzH.js",
     "name": "HeroSection",
@@ -121,16 +116,6 @@
       "_rolldown-runtime-BWaJ3C7D.js",
       "_vendor-framer-motion-Brhgw_zz.js",
       "_DynamicIcon-C7HPmW5A.js"
-    ]
-  },
-  "_HeroSection-DaGV4fEL.js": {
-    "file": "assets/HeroSection-DaGV4fEL.js",
-    "name": "HeroSection",
-    "imports": [
-      "_rolldown-runtime-BWaJ3C7D.js",
-      "_vendor-framer-motion-Brhgw_zz.js",
-      "_DynamicIcon-C7HPmW5A.js",
-      "_vendor-swiper-BEV2hobT.js"
     ]
   },
   "_LegalModal-BmBDXwIC.js": {
@@ -237,15 +222,6 @@
       "_DynamicIcon-C7HPmW5A.js"
     ]
   },
-  "_SedesSection-G8838kJu.js": {
-    "file": "assets/SedesSection-G8838kJu.js",
-    "name": "SedesSection",
-    "imports": [
-      "_rolldown-runtime-BWaJ3C7D.js",
-      "_vendor-framer-motion-Brhgw_zz.js",
-      "_vendor-react-icons-DB-ZOtwU.js"
-    ]
-  },
   "_ServiciosSection-Brb57vsR.js": {
     "file": "assets/ServiciosSection-Brb57vsR.js",
     "name": "ServiciosSection",
@@ -264,15 +240,6 @@
       "_vendor-inertia-BCyGzrYZ.js",
       "_vendor-framer-motion-Brhgw_zz.js",
       "_DynamicIcon-C7HPmW5A.js"
-    ]
-  },
-  "_SobreNosotrosInicioSection-CQbWn57z.js": {
-    "file": "assets/SobreNosotrosInicioSection-CQbWn57z.js",
-    "name": "SobreNosotrosInicioSection",
-    "imports": [
-      "_rolldown-runtime-BWaJ3C7D.js",
-      "_vendor-inertia-BCyGzrYZ.js",
-      "_vendor-framer-motion-Brhgw_zz.js"
     ]
   },
   "_SomosSection-CKbw3lgt.js": {
@@ -372,7 +339,7 @@
     "src": "_vendor-swiper-DBDkIWrS.css"
   },
   "resources/css/app.css": {
-    "file": "assets/app-BTDif8fd.css",
+    "file": "assets/app-oW3fbvgO.css",
     "name": "app",
     "names": [
       "app.css"
@@ -390,7 +357,7 @@
     "isEntry": true
   },
   "resources/js/app.jsx": {
-    "file": "assets/app-BDrzfHs4.js",
+    "file": "assets/app-DS0mVgdG.js",
     "name": "app",
     "src": "resources/js/app.jsx",
     "isEntry": true,
@@ -417,16 +384,17 @@
       "resources/js/pages/sites/Ecomer/components/Inicio/SectionInicio.jsx",
       "resources/js/pages/sites/Ecomer/components/Inicio/subcomponents/BanerPieSection.jsx",
       "_CategoriaSection-BobiP3aW.js",
-      "_ComoComprarSection-CV4h0seg.js",
-      "_FaqSection-CRa4LZBQ.js",
+      "resources/js/pages/sites/Ecomer/components/Inicio/subcomponents/ComoComprarSection.jsx",
+      "resources/js/pages/sites/Ecomer/components/Inicio/subcomponents/FaqSection.jsx",
       "_GaleriaSection-C0jlht45.js",
-      "_HeroSection-DaGV4fEL.js",
+      "_HeroSection-Bj5pWkj5.js",
+      "resources/js/pages/sites/Ecomer/components/Inicio/subcomponents/HeroSwiper.jsx",
       "_MarcasSection-DGwZmglv.js",
       "_OfertasSection-CGsC8BjF.js",
       "_ProductosDestacadosSection-D0QzpbtT.js",
       "_SectoresSection-DmJ_TOFY.js",
-      "_SedesSection-G8838kJu.js",
-      "_SobreNosotrosInicioSection-CQbWn57z.js",
+      "resources/js/pages/sites/Ecomer/components/Inicio/subcomponents/SedesSection.jsx",
+      "resources/js/pages/sites/Ecomer/components/Inicio/subcomponents/SobreNosotrosInicioSection.jsx",
       "resources/js/pages/sites/Ecomer/components/Inicio/subcomponents/TikTokSection.jsx",
       "resources/js/pages/sites/Ecomer/components/Nosotros/SectionNosotros.jsx",
       "resources/js/pages/sites/Ecomer/components/Nosotros/subcomponents/AccionSection.jsx",
@@ -584,7 +552,7 @@
     ]
   },
   "resources/js/pages/sites/Ecomer/Index.jsx": {
-    "file": "assets/Index-DQNa-Q2K.js",
+    "file": "assets/Index-C1NQsRPC.js",
     "name": "Index",
     "src": "resources/js/pages/sites/Ecomer/Index.jsx",
     "isDynamicEntry": true,
@@ -593,13 +561,12 @@
       "_vendor-inertia-BCyGzrYZ.js",
       "_vendor-framer-motion-Brhgw_zz.js",
       "resources/js/pages/sites/Ecomer/shared/Header.jsx",
-      "resources/js/pages/sites/Ecomer/shared/Footer.jsx",
-      "resources/js/pages/sites/Ecomer/shared/FloatingWhatsApp.jsx",
-      "_FloatingSocialBar-BmxK30cx.js",
-      "resources/js/pages/sites/Ecomer/shared/FloatingSocialBar.jsx",
       "resources/js/pages/sites/Ecomer/components/Inicio/SectionInicio.jsx"
     ],
     "dynamicImports": [
+      "resources/js/pages/sites/Ecomer/shared/Footer.jsx",
+      "resources/js/pages/sites/Ecomer/shared/FloatingWhatsApp.jsx",
+      "resources/js/pages/sites/Ecomer/shared/FloatingSocialBar.jsx",
       "resources/js/pages/sites/Ecomer/components/Productos/SectionProductos.jsx",
       "resources/js/pages/sites/Ecomer/components/Servicios/SectionServicios.jsx",
       "resources/js/pages/sites/Ecomer/components/Nosotros/SectionNosotros.jsx",
@@ -683,7 +650,7 @@
     ]
   },
   "resources/js/pages/sites/Ecomer/components/Inicio/SectionInicio.jsx": {
-    "file": "assets/SectionInicio-DYp8P4Rg.js",
+    "file": "assets/SectionInicio-DvcI1fGI.js",
     "name": "SectionInicio",
     "src": "resources/js/pages/sites/Ecomer/components/Inicio/SectionInicio.jsx",
     "isDynamicEntry": true,
@@ -691,19 +658,19 @@
       "_rolldown-runtime-BWaJ3C7D.js",
       "_vendor-inertia-BCyGzrYZ.js",
       "_vendor-framer-motion-Brhgw_zz.js",
-      "_HeroSection-DaGV4fEL.js",
+      "_HeroSection-Bj5pWkj5.js",
       "_GaleriaSection-C0jlht45.js",
       "_OfertasSection-CGsC8BjF.js",
       "_MarcasSection-DGwZmglv.js",
       "_CategoriaSection-BobiP3aW.js",
       "_ProductosDestacadosSection-D0QzpbtT.js",
-      "_SectoresSection-DmJ_TOFY.js",
-      "_SobreNosotrosInicioSection-CQbWn57z.js",
-      "_ComoComprarSection-CV4h0seg.js",
-      "_SedesSection-G8838kJu.js",
-      "_FaqSection-CRa4LZBQ.js"
+      "_SectoresSection-DmJ_TOFY.js"
     ],
     "dynamicImports": [
+      "resources/js/pages/sites/Ecomer/components/Inicio/subcomponents/SobreNosotrosInicioSection.jsx",
+      "resources/js/pages/sites/Ecomer/components/Inicio/subcomponents/ComoComprarSection.jsx",
+      "resources/js/pages/sites/Ecomer/components/Inicio/subcomponents/SedesSection.jsx",
+      "resources/js/pages/sites/Ecomer/components/Inicio/subcomponents/FaqSection.jsx",
       "resources/js/pages/sites/Ecomer/components/Inicio/subcomponents/TikTokSection.jsx",
       "resources/js/pages/sites/Ecomer/components/Inicio/subcomponents/BanerPieSection.jsx"
     ]
@@ -719,6 +686,60 @@
       "_SectionPlaceholderGuide-DBBAiwBG.js"
     ]
   },
+  "resources/js/pages/sites/Ecomer/components/Inicio/subcomponents/ComoComprarSection.jsx": {
+    "file": "assets/ComoComprarSection-LcTKCPYB.js",
+    "name": "ComoComprarSection",
+    "src": "resources/js/pages/sites/Ecomer/components/Inicio/subcomponents/ComoComprarSection.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BWaJ3C7D.js",
+      "_vendor-inertia-BCyGzrYZ.js",
+      "_vendor-framer-motion-Brhgw_zz.js"
+    ]
+  },
+  "resources/js/pages/sites/Ecomer/components/Inicio/subcomponents/FaqSection.jsx": {
+    "file": "assets/FaqSection-BQCez3Y-.js",
+    "name": "FaqSection",
+    "src": "resources/js/pages/sites/Ecomer/components/Inicio/subcomponents/FaqSection.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BWaJ3C7D.js",
+      "_vendor-framer-motion-Brhgw_zz.js",
+      "_vendor-react-icons-DB-ZOtwU.js"
+    ]
+  },
+  "resources/js/pages/sites/Ecomer/components/Inicio/subcomponents/HeroSwiper.jsx": {
+    "file": "assets/HeroSwiper-DmZ9AFMC.js",
+    "name": "HeroSwiper",
+    "src": "resources/js/pages/sites/Ecomer/components/Inicio/subcomponents/HeroSwiper.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_vendor-framer-motion-Brhgw_zz.js",
+      "_vendor-swiper-BEV2hobT.js"
+    ]
+  },
+  "resources/js/pages/sites/Ecomer/components/Inicio/subcomponents/SedesSection.jsx": {
+    "file": "assets/SedesSection-pBfWSrz6.js",
+    "name": "SedesSection",
+    "src": "resources/js/pages/sites/Ecomer/components/Inicio/subcomponents/SedesSection.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BWaJ3C7D.js",
+      "_vendor-framer-motion-Brhgw_zz.js",
+      "_vendor-react-icons-DB-ZOtwU.js"
+    ]
+  },
+  "resources/js/pages/sites/Ecomer/components/Inicio/subcomponents/SobreNosotrosInicioSection.jsx": {
+    "file": "assets/SobreNosotrosInicioSection-DIItYBNx.js",
+    "name": "SobreNosotrosInicioSection",
+    "src": "resources/js/pages/sites/Ecomer/components/Inicio/subcomponents/SobreNosotrosInicioSection.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BWaJ3C7D.js",
+      "_vendor-inertia-BCyGzrYZ.js",
+      "_vendor-framer-motion-Brhgw_zz.js"
+    ]
+  },
   "resources/js/pages/sites/Ecomer/components/Inicio/subcomponents/TikTokSection.jsx": {
     "file": "assets/TikTokSection-CFyGoQqK.js",
     "name": "TikTokSection",
@@ -731,7 +752,7 @@
     ]
   },
   "resources/js/pages/sites/Ecomer/components/Nosotros/SectionNosotros.jsx": {
-    "file": "assets/SectionNosotros-CqogWa4B.js",
+    "file": "assets/SectionNosotros-D6JYhPEw.js",
     "name": "SectionNosotros",
     "src": "resources/js/pages/sites/Ecomer/components/Nosotros/SectionNosotros.jsx",
     "isDynamicEntry": true,
@@ -759,7 +780,7 @@
     ]
   },
   "resources/js/pages/sites/Ecomer/components/Nosotros/subcomponents/ElegirnosSection.jsx": {
-    "file": "assets/ElegirnosSection-D49JYV3G.js",
+    "file": "assets/ElegirnosSection-C-wlwolv.js",
     "name": "ElegirnosSection",
     "src": "resources/js/pages/sites/Ecomer/components/Nosotros/subcomponents/ElegirnosSection.jsx",
     "isDynamicEntry": true,
@@ -767,8 +788,8 @@
       "_rolldown-runtime-BWaJ3C7D.js",
       "_vendor-framer-motion-Brhgw_zz.js",
       "_DynamicIcon-C7HPmW5A.js",
-      "_vendor-swiper-BEV2hobT.js",
-      "_SectionPlaceholderGuide-DBBAiwBG.js"
+      "_SectionPlaceholderGuide-DBBAiwBG.js",
+      "_vendor-swiper-BEV2hobT.js"
     ]
   },
   "resources/js/pages/sites/Ecomer/components/Nosotros/subcomponents/HistoriaSection.jsx": {
@@ -912,7 +933,7 @@
     ]
   },
   "resources/js/pages/sites/Ecomer/shared/FloatingWhatsApp.jsx": {
-    "file": "assets/FloatingWhatsApp-V1fDh3TB.js",
+    "file": "assets/FloatingWhatsApp-DZaLGuyZ.js",
     "name": "FloatingWhatsApp",
     "src": "resources/js/pages/sites/Ecomer/shared/FloatingWhatsApp.jsx",
     "isDynamicEntry": true,
@@ -923,7 +944,7 @@
     ]
   },
   "resources/js/pages/sites/Ecomer/shared/Footer.jsx": {
-    "file": "assets/Footer-DY7q3j49.js",
+    "file": "assets/Footer-Bdosdwu2.js",
     "name": "Footer",
     "src": "resources/js/pages/sites/Ecomer/shared/Footer.jsx",
     "isDynamicEntry": true,
@@ -937,7 +958,7 @@
     ]
   },
   "resources/js/pages/sites/Ecomer/shared/Header.jsx": {
-    "file": "assets/Header-Cz0981JR.js",
+    "file": "assets/Header-zfi7f-tM.js",
     "name": "Header",
     "src": "resources/js/pages/sites/Ecomer/shared/Header.jsx",
     "isDynamicEntry": true,
