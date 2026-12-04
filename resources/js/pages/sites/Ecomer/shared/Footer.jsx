@@ -571,9 +571,9 @@ export default function Footer({
                                         />
                                     </Link>
                                 ) : (
-                                    <h4 className="text-white font-bold text-sm tracking-wide">
+                                    <h3 className="text-white font-bold text-sm tracking-wide">
                                         Sobre {siteName}
-                                    </h4>
+                                    </h3>
                                 )}
                             </div>
                             <p className="text-xs text-neutral-400 leading-relaxed max-w-sm">
@@ -608,9 +608,9 @@ export default function Footer({
                         {/* COLUMNA 2: EXPLORAR (ENLACES EN 2 COLUMNAS) */}
                         <div className="space-y-4">
                             <div className="h-12 flex items-center">
-                                <h4 className="text-white font-bold text-sm tracking-wide">
+                                <h3 className="text-white font-bold text-sm tracking-wide">
                                     Explorar
-                                </h4>
+                                </h3>
                             </div>
                             <ul className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-xs text-neutral-400">
                                 {secciones && secciones.length > 0 ? (
@@ -643,9 +643,9 @@ export default function Footer({
                         {/* COLUMNA 3: LEGALES */}
                         <div className="space-y-4">
                             <div className="h-12 flex items-center">
-                                <h4 className="text-white font-bold text-sm tracking-wide">
+                                <h3 className="text-white font-bold text-sm tracking-wide">
                                     Legales
-                                </h4>
+                                </h3>
                             </div>
                             <ul className="space-y-2.5 text-xs text-neutral-400">
                                 <li>
@@ -702,9 +702,9 @@ export default function Footer({
             {/* COLUMNA 4: ATENCIÓN AL CLIENTE (CORREOS, HORARIOS Y WHATSAPP) */ }
             < div className = "space-y-4" >
                             <div className="h-12 flex items-center">
-                                <h4 className="text-white font-bold text-sm tracking-wide">
+                                <h3 className="text-white font-bold text-sm tracking-wide">
                                     Atención al Cliente
-                                </h4>
+                                </h3>
                             </div>
 
                             <div className="space-y-3 text-xs text-neutral-400">
@@ -767,9 +767,9 @@ export default function Footer({
         {/* COLUMNA 5: MÉTODOS Y CUENTAS DE PAGO */ }
         < div className = "space-y-4" >
             <div className="h-12 flex items-center">
-                <h4 className="text-white font-bold text-sm tracking-wide">
+                <h3 className="text-white font-bold text-sm tracking-wide">
                     Métodos de Pago
-                </h4>
+                </h3>
             </div>
 
     {/* Cuentas Bancarias / Información para Pagar */ }
