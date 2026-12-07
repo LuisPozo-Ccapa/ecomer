@@ -348,7 +348,9 @@ class SitePageController extends Controller
      */
     private function getCachedSitePayload(int $siteId): array
     {
-        return Cache::remember(SiteCacheService::siteKey($siteId, 'payload'), 3600, function () use ($siteId) {
+        $originSuffix = 'payload:'.md5(request()->getSchemeAndHttpHost());
+
+        return Cache::remember(SiteCacheService::siteKey($siteId, $originSuffix), 3600, function () use ($siteId) {
             $site = Site::query()
                 ->with(['plantilla.secciones.preguntas', 'plantilla.marcas', 'respuestas', 'servicios.servicios', 'marcas', 'tiendas', 'moneda'])
                 ->findOrFail($siteId);
