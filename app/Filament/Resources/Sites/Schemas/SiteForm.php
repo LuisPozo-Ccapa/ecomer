@@ -7,8 +7,12 @@ use App\Filament\Resources\Plantillas\Schemas\PlantillaForm;
 use App\Models\Categoria;
 use App\Models\Plantilla;
 use App\Models\Respuesta;
+use App\Models\Site;
 use App\Models\Subcategoria;
 use App\Models\User;
+use App\Services\Google\GoogleAnalyticsService;
+use App\Services\Google\GoogleSearchConsoleService;
+use Filament\Actions\Action;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\FileUpload;
@@ -346,6 +350,55 @@ class SiteForm
                                                                 ->helperText('Token o etiqueta meta proporcionada por Google Search Console.')
                                                                 ->columnSpan(1),
                                                         ]),
+                                                    ]),
+
+                                                Section::make('Google Site Kit (Conexión OAuth & Analítica)')
+                                                    ->icon('heroicon-o-chart-bar-square')
+                                                    ->description('Conecta tu cuenta de Google una sola vez para leer métricas de GA4, Search Console y enviar el sitemap automáticamente.')
+                                                    ->collapsible()
+                                                    ->visible(fn (?Model $record): bool => $record instanceof Site && $record->exists)
+                                                    ->headerActions([
+                                                        Action::make('conectar_google')
+                                                            ->label(fn (?Model $record): string => $record?->googleIntegration?->isConnected() ? 'Reconectar Google' : 'Conectar con Google')
+                                                            ->icon('heroicon-o-link')
+                                                            ->color('primary')
+                                                            ->url(fn (Site $record): string => route('admin.google-sitekit.redirect', $record)),
+                                                        Action::make('enviar_sitemap_google')
+                                                            ->label('Enviar Sitemap')
+                                                            ->icon('heroicon-o-paper-airplane')
+                                                            ->color('success')
+                                                            ->visible(fn (?Model $record): bool => (bool) $record?->googleIntegration?->isConnected() && filled($record?->googleIntegration?->search_console_site_url))
+                                                            ->action(function (Site $record): void {
+                                                                $ok = GoogleSearchConsoleService::submitSitemap($record, url('/sitemap.xml'));
+                                                                \Filament\Notifications\Notification::make()
+                                                                    ->title($ok ? 'Sitemap enviado a Search Console' : 'No se pudo enviar el sitemap')
+                                                                    ->{$ok ? 'success' : 'danger'}()
+                                                                    ->send();
+                                                            }),
+                                                    ])
+                                                    ->schema([
+                                                        \Filament\Forms\Components\Placeholder::make('google_sitekit_status')
+                                                            ->label('Estado de conexión')
+                                                            ->content(fn (?Model $record): string => $record?->googleIntegration?->isConnected()
+                                                                ? 'Conectado como: '.($record->googleIntegration->google_email ?: 'Cuenta Google')
+                                                                : 'No conectado. Haz clic en "Conectar con Google" para vincular Analytics y Search Console.'),
+                                                        \Filament\Schemas\Components\Group::make()
+                                                            ->relationship('googleIntegration')
+                                                            ->visible(fn (?Model $record): bool => (bool) $record?->googleIntegration?->isConnected())
+                                                            ->schema([
+                                                                Grid::make(2)->schema([
+                                                                    Select::make('ga4_property_id')
+                                                                        ->label('Propiedad de Google Analytics 4 (GA4)')
+                                                                        ->options(fn (?Model $record): array => $record instanceof Site ? GoogleAnalyticsService::listProperties($record) : [])
+                                                                        ->searchable()
+                                                                        ->placeholder('Selecciona una propiedad GA4'),
+                                                                    Select::make('search_console_site_url')
+                                                                        ->label('Propiedad de Google Search Console')
+                                                                        ->options(fn (?Model $record): array => $record instanceof Site ? GoogleSearchConsoleService::listSites($record) : [])
+                                                                        ->searchable()
+                                                                        ->placeholder('Selecciona el dominio verificado'),
+                                                                ]),
+                                                            ]),
                                                     ]),
 
                                                 Section::make('Datos de Contacto Globales')
