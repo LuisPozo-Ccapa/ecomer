@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    'google_sitekit' => [
+        'client_id' => env('GOOGLE_SITEKIT_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_SITEKIT_CLIENT_SECRET'),
+        'redirect_uri' => env('GOOGLE_SITEKIT_REDIRECT_URI'),
+        'pagespeed_api_key' => env('GOOGLE_PAGESPEED_API_KEY'),
+    ],
+
 ];
