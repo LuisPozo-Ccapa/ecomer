@@ -73,7 +73,11 @@ class ProductoResource extends JsonResource
                 'slug' => $t->slug,
                 'stock' => $t->pivot?->stock !== null ? (int) $t->pivot->stock : null,
             ])->values()->all() : [],
-            'variantes' => $this->whenLoaded('variantes'),
+            'variantes' => $this->whenLoaded(
+                'variantes',
+                fn () => $this->variantes->values()->toArray(),
+                []
+            ),
             'created_at' => $this->created_at?->toIso8601String(),
         ];
     }
