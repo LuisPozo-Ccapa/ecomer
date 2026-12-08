@@ -289,7 +289,7 @@ class SitePageController extends Controller
                 'googleVerification' => $googleVerification,
                 'schemaJsonLd'       => $schemaJsonLd,
             ],
-            '_heroPreload' => $heroPreload,
+            '_heroPreload' => $productoActivo ? null : $heroPreload,
         ]);
 
         return Inertia::render($componentName, [
