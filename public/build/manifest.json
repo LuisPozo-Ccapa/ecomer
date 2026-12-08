@@ -191,8 +191,8 @@
       "_vendor-swiper-BEV2hobT.js"
     ]
   },
-  "_ProductosDestacadosSection-D0QzpbtT.js": {
-    "file": "assets/ProductosDestacadosSection-D0QzpbtT.js",
+  "_ProductosDestacadosSection-E_ca6PIY.js": {
+    "file": "assets/ProductosDestacadosSection-E_ca6PIY.js",
     "name": "ProductosDestacadosSection",
     "imports": [
       "_rolldown-runtime-BWaJ3C7D.js",
@@ -212,8 +212,8 @@
       "_DynamicIcon-C7HPmW5A.js"
     ]
   },
-  "_SectoresSection-DmJ_TOFY.js": {
-    "file": "assets/SectoresSection-DmJ_TOFY.js",
+  "_SectoresSection-BFSs87gt.js": {
+    "file": "assets/SectoresSection-BFSs87gt.js",
     "name": "SectoresSection",
     "imports": [
       "_rolldown-runtime-BWaJ3C7D.js",
@@ -339,7 +339,7 @@
     "src": "_vendor-swiper-DBDkIWrS.css"
   },
   "resources/css/app.css": {
-    "file": "assets/app-oW3fbvgO.css",
+    "file": "assets/app-Q93fF9eN.css",
     "name": "app",
     "names": [
       "app.css"
@@ -357,7 +357,7 @@
     "isEntry": true
   },
   "resources/js/app.jsx": {
-    "file": "assets/app-DS0mVgdG.js",
+    "file": "assets/app-xm07TgGp.js",
     "name": "app",
     "src": "resources/js/app.jsx",
     "isEntry": true,
@@ -391,8 +391,8 @@
       "resources/js/pages/sites/Ecomer/components/Inicio/subcomponents/HeroSwiper.jsx",
       "_MarcasSection-DGwZmglv.js",
       "_OfertasSection-CGsC8BjF.js",
-      "_ProductosDestacadosSection-D0QzpbtT.js",
-      "_SectoresSection-DmJ_TOFY.js",
+      "_ProductosDestacadosSection-E_ca6PIY.js",
+      "_SectoresSection-BFSs87gt.js",
       "resources/js/pages/sites/Ecomer/components/Inicio/subcomponents/SedesSection.jsx",
       "resources/js/pages/sites/Ecomer/components/Inicio/subcomponents/SobreNosotrosInicioSection.jsx",
       "resources/js/pages/sites/Ecomer/components/Inicio/subcomponents/TikTokSection.jsx",
@@ -552,7 +552,7 @@
     ]
   },
   "resources/js/pages/sites/Ecomer/Index.jsx": {
-    "file": "assets/Index-C1NQsRPC.js",
+    "file": "assets/Index-7jSbtGfD.js",
     "name": "Index",
     "src": "resources/js/pages/sites/Ecomer/Index.jsx",
     "isDynamicEntry": true,
@@ -650,7 +650,7 @@
     ]
   },
   "resources/js/pages/sites/Ecomer/components/Inicio/SectionInicio.jsx": {
-    "file": "assets/SectionInicio-DvcI1fGI.js",
+    "file": "assets/SectionInicio-BM91sD4q.js",
     "name": "SectionInicio",
     "src": "resources/js/pages/sites/Ecomer/components/Inicio/SectionInicio.jsx",
     "isDynamicEntry": true,
@@ -663,8 +663,8 @@
       "_OfertasSection-CGsC8BjF.js",
       "_MarcasSection-DGwZmglv.js",
       "_CategoriaSection-BobiP3aW.js",
-      "_ProductosDestacadosSection-D0QzpbtT.js",
-      "_SectoresSection-DmJ_TOFY.js"
+      "_ProductosDestacadosSection-E_ca6PIY.js",
+      "_SectoresSection-BFSs87gt.js"
     ],
     "dynamicImports": [
       "resources/js/pages/sites/Ecomer/components/Inicio/subcomponents/SobreNosotrosInicioSection.jsx",
@@ -839,7 +839,7 @@
     ]
   },
   "resources/js/pages/sites/Ecomer/components/Productos/SectionProductoDetalle.jsx": {
-    "file": "assets/SectionProductoDetalle-BgtmXPe1.js",
+    "file": "assets/SectionProductoDetalle-1mW1NuVp.js",
     "name": "SectionProductoDetalle",
     "src": "resources/js/pages/sites/Ecomer/components/Productos/SectionProductoDetalle.jsx",
     "isDynamicEntry": true,
@@ -853,7 +853,7 @@
     ]
   },
   "resources/js/pages/sites/Ecomer/components/Productos/SectionProductos.jsx": {
-    "file": "assets/SectionProductos-OtRJjMcl.js",
+    "file": "assets/SectionProductos-CgX6uR7j.js",
     "name": "SectionProductos",
     "src": "resources/js/pages/sites/Ecomer/components/Productos/SectionProductos.jsx",
     "isDynamicEntry": true,
@@ -992,7 +992,7 @@
     ]
   },
   "resources/js/pages/sites/TiendaMinimal/Index.jsx": {
-    "file": "assets/Index-B7FIGi4R.js",
+    "file": "assets/Index-D7FCRfrw.js",
     "name": "Index",
     "src": "resources/js/pages/sites/TiendaMinimal/Index.jsx",
     "isDynamicEntry": true,
@@ -1011,7 +1011,7 @@
     ]
   },
   "resources/js/pages/sites/TiendaMinimal/components/Inicio/SectionInicio.jsx": {
-    "file": "assets/SectionInicio-CuHEc4Q6.js",
+    "file": "assets/SectionInicio-Bb2KqI6l.js",
     "name": "SectionInicio",
     "src": "resources/js/pages/sites/TiendaMinimal/components/Inicio/SectionInicio.jsx",
     "isDynamicEntry": true,
@@ -1112,7 +1112,7 @@
     ]
   },
   "resources/js/pages/sites/Tortas/Index.jsx": {
-    "file": "assets/Index-FM0rkIl6.js",
+    "file": "assets/Index-BBrHUdDr.js",
     "name": "Index",
     "src": "resources/js/pages/sites/Tortas/Index.jsx",
     "isDynamicEntry": true,
@@ -1131,7 +1131,7 @@
     ]
   },
   "resources/js/pages/sites/Tortas/components/Inicio/SectionInicio.jsx": {
-    "file": "assets/SectionInicio-xdNP0s0j.js",
+    "file": "assets/SectionInicio-BSsThcu8.js",
     "name": "SectionInicio",
     "src": "resources/js/pages/sites/Tortas/components/Inicio/SectionInicio.jsx",
     "isDynamicEntry": true,
