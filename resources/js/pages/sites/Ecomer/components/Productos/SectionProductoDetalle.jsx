@@ -26,12 +26,13 @@ export default function SectionProductoDetalle({
         return `/storage/${img.replace(/^\//, '')}`;
     };
 
-    const tieneVariantes = Boolean(producto?.variantes && producto.variantes.length > 0);
+    const variantesList = Array.isArray(producto?.variantes) ? producto.variantes : [];
+    const tieneVariantes = variantesList.length > 0;
 
     const [cantidad, setCantidad] = useState(1);
     const [varianteSeleccionada, setVarianteSeleccionada] = useState(() => {
         if (tieneVariantes) {
-            return producto.variantes.find((v) => v.activa !== false) || producto.variantes[0];
+            return variantesList.find((v) => v.activa !== false) || variantesList[0];
         }
         return null;
     });
@@ -114,8 +115,9 @@ export default function SectionProductoDetalle({
 
     // Resetear al cambiar de producto y posicionar arriba
     useEffect(() => {
-        if (producto?.variantes && producto.variantes.length > 0) {
-            const defaultVar = producto.variantes.find((v) => v.activa !== false) || producto.variantes[0];
+        const vars = Array.isArray(producto?.variantes) ? producto.variantes : [];
+        if (vars.length > 0) {
+            const defaultVar = vars.find((v) => v.activa !== false) || vars[0];
             setVarianteSeleccionada(defaultVar);
         } else {
             setVarianteSeleccionada(null);
@@ -187,8 +189,8 @@ export default function SectionProductoDetalle({
     // Galería combinada (imagen principal, adicionales y variantes)
     const imagenesGaleria = [
         producto.imagen,
-        ...(producto.imagenes || []),
-        ...(producto.variantes || []).map((v) => resolveImage(v.imagen)),
+        ...(Array.isArray(producto.imagenes) ? producto.imagenes : []),
+        ...variantesList.map((v) => resolveImage(v.imagen)),
     ].filter(Boolean);
     const imagenesUnicas = [...new Set(imagenesGaleria)];
 
@@ -642,7 +644,7 @@ export default function SectionProductoDetalle({
                                         )}
                                     </div>
                                     <div className="flex flex-wrap gap-2.5">
-                                        {producto.variantes.map((v) => {
+                                        {variantesList.map((v) => {
                                             const activo = varianteSeleccionada?.id === v.id;
                                             const vTieneOferta = Boolean(v.precio_oferta && Number(v.precio_oferta) < Number(v.precio));
                                             const vPrecio = vTieneOferta ? Number(v.precio_oferta) : Number(v.precio);
