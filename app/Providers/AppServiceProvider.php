@@ -69,6 +69,7 @@ class AppServiceProvider extends ServiceProvider
             \App\Models\Pregunta::class,
             \App\Models\Plantilla::class,
             \App\Models\Producto::class,
+            \App\Models\Variante::class,
             \App\Models\Categoria::class,
             \App\Models\Subcategoria::class,
             \App\Models\Marca::class,
