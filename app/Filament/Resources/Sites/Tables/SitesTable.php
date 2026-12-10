@@ -29,12 +29,6 @@ class SitesTable
             ])
             ->recordActions([
                 EditAction::make(),
-                DeleteAction::make()
-                    ->label('Borrar'),
-                RestoreAction::make()
-                    ->label('Restaurar'),
-                ForceDeleteAction::make()
-                    ->label('Purgar Definitivo'),
             ]);
     }
 }
