@@ -175,16 +175,6 @@ Route::post('/{param1}/{param2}/libro-de-reclamaciones', [LibroReclamacionesCont
     ->middleware('throttle:5,1')
     ->name('libro-reclamaciones.store.slug');
 
-Route::middleware(['web', 'auth'])
-    ->prefix('admin/google-sitekit')
-    ->name('admin.google-sitekit.')
-    ->group(function () {
-        Route::get('/redirect/{site}', [\App\Http\Controllers\Admin\GoogleSiteKitController::class, 'redirect'])->name('redirect');
-        Route::get('/callback', [\App\Http\Controllers\Admin\GoogleSiteKitController::class, 'callback'])->name('callback');
-        Route::post('/disconnect/{site}', [\App\Http\Controllers\Admin\GoogleSiteKitController::class, 'disconnect'])->name('disconnect');
-        Route::post('/sitemap/{site}', [\App\Http\Controllers\Admin\GoogleSiteKitController::class, 'submitSitemap'])->name('sitemap');
-    });
-
 Route::get('/{seccion}', [SitePageController::class, 'show'])->name('sitios.seccion');
 Route::get('/{dominio}/{seccion}', [SitePageController::class, 'show'])->name('sitios.show');
 Route::get('/{param1}/{param2}/{param3}', [SitePageController::class, 'show'])->name('sitios.show3');

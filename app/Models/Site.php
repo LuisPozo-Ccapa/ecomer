@@ -57,11 +57,6 @@ class Site extends Model
         return $this->belongsTo(Moneda::class);
     }
 
-    public function googleIntegration(): HasOne
-    {
-        return $this->hasOne(SiteGoogleIntegration::class);
-    }
-
     public function monedas(): BelongsToMany
     {
         return $this->belongsToMany(Moneda::class, 'moneda_site')->withTimestamps();
