@@ -27,9 +27,6 @@ class EditSite extends EditRecord
                 ->color('gray')
                 ->url(fn (): string => url('/'.($this->record->slug ?: $this->record->id)))
                 ->openUrlInNewTab(),
-            DeleteAction::make(),
-            RestoreAction::make(),
-            ForceDeleteAction::make(),
         ];
     }
 
