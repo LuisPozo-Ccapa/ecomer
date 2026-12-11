@@ -858,43 +858,10 @@ export default function SectionProductos({ dominio, siteSlug, seccion, secciones
                                     </div>
                                 </button>
 
-                                {/* Solo Liquidación */}
-                                <button
-                                    type="button"
-                                    onClick={() => setSoloLiquidacion((prev) => !prev)}
-                                    className={`w-full flex items-center justify-between p-3 rounded-2xl border transition-all duration-300 cursor-pointer ${soloLiquidacion
-                                        ? 'bg-amber-500/10 border-amber-500 ring-2 ring-amber-500/30 shadow-md'
-                                        : 'bg-gray-50/70 border-gray-200/80 hover:bg-white hover:border-gray-300'
-                                        }`}
-                                >
-                                    <div className="flex items-center gap-2.5">
-                                        <span className="flex items-center justify-center w-8 h-8 rounded-xl bg-amber-500 text-white text-xs font-bold shadow-xs">
-                                            🏷️
-                                        </span>
-                                        <div className="text-left">
-                                            <span
-                                                className={`text-xs font-extrabold block leading-tight ${soloLiquidacion ? 'text-amber-600' : 'text-gray-900'
-                                                    }`}
-                                                style={{ fontFamily: 'var(--tipografia-titulos)' }}
-                                            >
-                                                Liquidación
-                                            </span>
-
-                                        </div>
-                                    </div>
-                                    <div
-                                        className={`w-9 h-5 flex items-center rounded-full p-0.5 transition-colors duration-300 ${soloLiquidacion ? 'bg-amber-500' : 'bg-gray-300'
-                                            }`}
-                                    >
-                                        <div
-                                            className={`bg-white w-4 h-4 rounded-full shadow-md transform transition-transform duration-300 ${soloLiquidacion ? 'translate-x-4' : 'translate-x-0'
-                                                }`}
-                                        />
-                                    </div>
-                                </button>
                             </div>
 
-                            {/* 0. RANGO DE PRECIO (SLIDER DOBLE) */}
+                            {/* 0. RANGO DE PRECIO (SLIDER DOBLE) - oculto si todos los precios son 0 */}
+                            {maxPrecioAbsoluto > 0 && (
                             <div className="border-b border-gray-100 pb-4">
                                 <button
                                     onClick={() => toggleAcordeon('precio')}
@@ -982,6 +949,7 @@ export default function SectionProductos({ dominio, siteSlug, seccion, secciones
                                     )}
                                 </AnimatePresence>
                             </div>
+                            )}
 
                             {/* 1. GRUPO CATEGORÍAS CON DESPLEGABLES ANIDADOS */}
                             {categoriasArbol.length > 0 && (
@@ -1446,11 +1414,11 @@ export default function SectionProductos({ dominio, siteSlug, seccion, secciones
                                                         )}
                                                     </div>
                                                 )}
-                                                {/* 3. Liquidación / Sin precio */}
+                                                {/* 3. Sin precio */}
                                                 {(!precioSolesEfectivo || precioSolesEfectivo <= 0) && (!precioDolaresEfectivo || precioDolaresEfectivo <= 0) && (
                                                     <div>
                                                         <span className="inline-block px-2.5 py-1 rounded-md text-[11px] font-bold bg-amber-50 text-amber-600 border border-amber-200">
-                                                            Consultar precio / Liquidación
+                                                            Consultar precio
                                                         </span>
                                                     </div>
                                                 )}

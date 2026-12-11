@@ -290,7 +290,7 @@ export default function ProductosDestacadosSection({
                                             {(!precioSolesEfectivo || precioSolesEfectivo <= 0) && (!precioDolaresEfectivo || precioDolaresEfectivo <= 0) && (
                                                 <div>
                                                     <span className="inline-block px-2.5 py-1 rounded-md text-[11px] font-bold bg-amber-50 text-amber-600 border border-amber-200">
-                                                        Consultar precio / Liquidación
+                                                        Consultar precio
                                                     </span>
                                                 </div>
                                             )}

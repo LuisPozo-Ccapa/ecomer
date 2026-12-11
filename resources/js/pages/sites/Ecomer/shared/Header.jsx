@@ -715,28 +715,8 @@ export default function Header({ site, dominio, siteSlug, secciones, seccionActi
                                 // Catálogo → va como botón flotante, no en el nav
                                 if (slugLower === 'catalogo' || seccion.isCatalogo) return null;
 
-                                if (isLiquidaciones) {
-                                    const targetUrl = `${buildUrl('/productos')}?liquidaciones=1`;
-                                    const isLiquidacionesActiva = Boolean(currentUrl && (currentUrl.includes('liquidaciones=1') || currentUrl.includes('liquidacion=1') || currentUrl.includes('filtro_producto=liquidaciones') || currentUrl.includes('filtro_producto=liquidacion')));
-
-                                    const linkClassesLiq = `rounded-lg px-3 py-1.5 text-sm font-semibold transition-all duration-300 ${isLiquidacionesActiva
-                                        ? 'text-white shadow-xs'
-                                        : isTransparentMode
-                                            ? 'text-white/90 hover:text-white hover:bg-white/20'
-                                            : 'text-gray-800 hover:text-white hover:bg-[var(--color-primario)]/60'
-                                        }`;
-
-                                    return (
-                                        <Link
-                                            key={seccion.slug || 'liquidaciones'}
-                                            href={targetUrl}
-                                            className={linkClassesLiq}
-                                            style={isLiquidacionesActiva ? { backgroundColor: 'var(--color-primario)', color: '#fff' } : {}}
-                                        >
-                                            {displayName}
-                                        </Link>
-                                    );
-                                }
+                                // B2B: ocultar sección de liquidaciones en navbar
+                                if (isLiquidaciones) return null;
 
                                 if (isOfertas) {
                                     const targetUrl = `${buildUrl('/productos')}?ofertas=1`;
@@ -1499,25 +1479,8 @@ export default function Header({ site, dominio, siteSlug, secciones, seccionActi
                             // Catálogo → va como botón flotante, no en el menú móvil
                             if (slugLower === 'catalogo' || seccion.isCatalogo) return null;
 
-                            if (isLiquidaciones) {
-                                const targetUrl = `${buildUrl('/productos')}?liquidaciones=1`;
-                                const isLiquidacionesActiva = Boolean(currentUrl && (currentUrl.includes('liquidaciones=1') || currentUrl.includes('liquidacion=1') || currentUrl.includes('filtro_producto=liquidaciones') || currentUrl.includes('filtro_producto=liquidacion')));
-
-                                return (
-                                    <Link
-                                        key={seccion.slug || 'liquidaciones'}
-                                        href={targetUrl}
-                                        onClick={() => setMobileMenuOpen(false)}
-                                        className={`block rounded-lg px-3 py-2.5 text-sm font-semibold transition ${isLiquidacionesActiva
-                                            ? 'text-white shadow-xs'
-                                            : 'text-gray-800 hover:bg-gray-100 hover:text-gray-900'
-                                            }`}
-                                        style={isLiquidacionesActiva ? { backgroundColor: 'var(--color-primario)', color: '#fff' } : {}}
-                                    >
-                                        {displayName}
-                                    </Link>
-                                );
-                            }
+                            // B2B: ocultar sección de liquidaciones en navbar móvil
+                            if (isLiquidaciones) return null;
 
                             if (isOfertas) {
                                 const targetUrl = `${buildUrl('/productos')}?ofertas=1`;

@@ -591,7 +591,7 @@ export default function SectionProductoDetalle({
                                     {(!precioSolesEfectivo || precioSolesEfectivo <= 0) && (!precioDolaresEfectivo || precioDolaresEfectivo <= 0) && (
                                         <div className="flex items-center gap-2">
                                             <span className="px-3 py-1 rounded-md text-xs font-bold bg-amber-50 text-amber-600 border border-amber-200">
-                                                Consultar precio / Liquidación
+                                                Consultar precio
                                             </span>
                                         </div>
                                     )}
