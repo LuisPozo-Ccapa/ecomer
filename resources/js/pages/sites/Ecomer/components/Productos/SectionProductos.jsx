@@ -1269,13 +1269,6 @@ export default function SectionProductos({ dominio, siteSlug, seccion, secciones
                                             {/* Imagen del Producto */}
                                             <div className="relative aspect-square w-full mb-3 flex items-center justify-center bg-gray-50 rounded-lg overflow-hidden" style={{ aspectRatio: '1/1', width: '100%', maxHeight: '280px' }}>
 
-                                                {/* Badge LIQUIDACIÓN arriba a la izquierda */}
-                                                {esProdLiquidacion && (
-                                                    <span className="absolute top-2.5 left-2.5 z-10 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-500 text-white shadow-md">
-                                                        🏷️ Liquidación
-                                                    </span>
-                                                )}
-
                                                 {/* Badge OFERTA arriba a la derecha */}
                                                 {tieneOferta && (
                                                     <span

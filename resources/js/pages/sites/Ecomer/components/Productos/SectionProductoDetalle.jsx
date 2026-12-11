@@ -505,12 +505,6 @@ export default function SectionProductoDetalle({
                                     <span className="text-xs font-bold uppercase tracking-wider text-gray-500">
                                         {site.nombre || 'Tienda Oficial'}
                                     </span>
-
-                                    {esLiquidacion && (
-                                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-500 text-white shadow-2xs">
-                                            🏷️ Liquidación
-                                        </span>
-                                    )}
                                 </div>
                                 <div className="flex items-center gap-1 text-xs text-amber-500 font-semibold">
                                     <span>★ ★ ★ ★ ★</span>
@@ -1054,7 +1048,13 @@ export default function SectionProductoDetalle({
 
                                             {/* Bloque de Precios */}
                                             <div className="mt-auto pt-2">
-                                                {relTieneOferta ? (
+                                                {!relTieneOferta && relPrecioRegular <= 0 ? (
+                                                    <div className="mb-3">
+                                                        <span className="inline-block px-2.5 py-1 rounded-md text-[11px] font-bold bg-amber-50 text-amber-600 border border-amber-200">
+                                                            Consultar precio
+                                                        </span>
+                                                    </div>
+                                                ) : relTieneOferta ? (
                                                     <>
                                                         {/* Precio Principal */}
                                                         <div className="flex items-baseline gap-1.5 mb-1 flex-wrap">
