@@ -122,13 +122,21 @@ export default function CartOffcanvas({ site: propSite, estilos: propEstilos, se
     const handleEnviarWhatsApp = (e) => {
         e.preventDefault();
 
-        let mensaje = `¡Hola!\n*Quisiera realizar la compra de los siguientes productos:*\n\n`;
+        let mensaje = `¡Hola!\n*Quisiera solicitar una cotización de los siguientes productos:*\n\n`;
 
         items.forEach((item) => {
-            mensaje += `• ${item.cantidad}x *${item.nombre}* - S/ ${(item.precio * item.cantidad).toFixed(2)}\n`;
+            if (item.precio > 0) {
+                mensaje += `• ${item.cantidad}x *${item.nombre}* - S/ ${(item.precio * item.cantidad).toFixed(2)}\n`;
+            } else {
+                mensaje += `• ${item.cantidad}x *${item.nombre}* - Consultar precio\n`;
+            }
         });
 
-        mensaje += `\n*Total a pagar:* S/ ${total.toFixed(2)}\n\n`;
+        if (total > 0) {
+            mensaje += `\n*Total estimado:* S/ ${total.toFixed(2)}\n\n`;
+        } else {
+            mensaje += `\n`;
+        }
 
         if (nombre) mensaje += `*Nombre:* ${nombre}\n`;
         if (numero) mensaje += `*Teléfono / WhatsApp:* ${numero}\n`;
@@ -210,7 +218,7 @@ export default function CartOffcanvas({ site: propSite, estilos: propEstilos, se
                                         className="text-lg font-bold text-gray-900"
                                         style={{ fontFamily: 'var(--tipografia-titulos)' }}
                                     >
-                                        Tu Carrito
+                                        Tu Cotización
                                     </h2>
                                     <p
                                         className="text-xs text-gray-500"
@@ -287,7 +295,7 @@ export default function CartOffcanvas({ site: propSite, estilos: propEstilos, se
                                                         className="text-xs font-semibold text-[var(--color-primario)] mt-0.5"
                                                         style={{ fontFamily: 'var(--tipografia-titulos)' }}
                                                     >
-                                                        S/ {item.precio.toFixed(2)}
+                                                        {item.precio > 0 ? `S/ ${item.precio.toFixed(2)}` : 'Consultar precio'}
                                                     </p>
 
                                                     {/* Cantidad controls */}
@@ -315,7 +323,7 @@ export default function CartOffcanvas({ site: propSite, estilos: propEstilos, se
                                                 {/* Subtotal & Delete */}
                                                 <div className="flex flex-col items-end gap-2">
                                                     <span className="text-sm font-extrabold text-gray-900">
-                                                        S/ {(item.precio * item.cantidad).toFixed(2)}
+                                                        {item.precio > 0 ? `S/ ${(item.precio * item.cantidad).toFixed(2)}` : 'Por cotizar'}
                                                     </span>
                                                     <button
                                                         type="button"
@@ -336,7 +344,7 @@ export default function CartOffcanvas({ site: propSite, estilos: propEstilos, se
                                             className="text-xs font-bold uppercase tracking-wider text-gray-800 mb-2"
                                             style={{ fontFamily: 'var(--tipografia-titulos)' }}
                                         >
-                                            Datos para tu pedido
+                                            Datos para tu cotización
                                         </h4>
 
                                         <div>
@@ -406,7 +414,7 @@ export default function CartOffcanvas({ site: propSite, estilos: propEstilos, se
                                         className="text-xl font-extrabold text-gray-900"
                                         style={{ color: 'var(--color-primario)', fontFamily: 'var(--tipografia-titulos)' }}
                                     >
-                                        S/ {total.toFixed(2)}
+                                        {total > 0 ? `S/ ${total.toFixed(2)}` : 'Por cotizar'}
                                     </span>
                                 </div>
 
@@ -417,7 +425,7 @@ export default function CartOffcanvas({ site: propSite, estilos: propEstilos, se
                                         className="w-full py-3 text-xs font-semibold text-gray-500 hover:text-red-600 transition border border-gray-200 rounded-xl cursor-pointer"
                                         style={{ borderRadius: 'var(--radio-bordes)' }}
                                     >
-                                        Vaciar carrito
+                                        Vaciar lista
                                     </button>
 
                                     <button
@@ -430,7 +438,7 @@ export default function CartOffcanvas({ site: propSite, estilos: propEstilos, se
                                             fontFamily: 'var(--tipografia-titulos)',
                                         }}
                                     >
-                                        <span>Comprar</span>
+                                        <span>Cotizar</span>
                                         <DynamicIcon name="FaWhatsapp" className="h-4 w-4 text-white" />
                                     </button>
                                 </div>
