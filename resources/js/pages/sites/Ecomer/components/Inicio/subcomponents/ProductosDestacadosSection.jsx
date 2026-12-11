@@ -142,27 +142,18 @@ export default function ProductosDestacadosSection({
                                     >
                                         {/* Imagen del Producto */}
                                         <div className="relative aspect-square w-full mb-3 flex items-center justify-center bg-white rounded-lg overflow-hidden" style={{ aspectRatio: '1/1', width: '100%', maxHeight: '280px' }}>
-                                            {/* Badge Liquidación o Categoría arriba a la izquierda */}
-                                            {esProdLiquidacion ? (
+                                            {/* Badge Categoría arriba a la izquierda */}
+                                            {categoriaTexto && (
                                                 <span
-                                                    className="absolute top-2.5 left-2.5 z-10 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-red-600 text-white shadow-sm"
+                                                    className="absolute top-2.5 left-2.5 z-10 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-white/95 backdrop-blur-md shadow-xs border border-gray-100 text-gray-800"
                                                     style={{ fontFamily: 'var(--tipografia-texto)' }}
                                                 >
-                                                    <span>🏷️ LIQUIDACIÓN</span>
-                                                </span>
-                                            ) : (
-                                                categoriaTexto && (
                                                     <span
-                                                        className="absolute top-2.5 left-2.5 z-10 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-white/95 backdrop-blur-md shadow-xs border border-gray-100 text-gray-800"
-                                                        style={{ fontFamily: 'var(--tipografia-texto)' }}
-                                                    >
-                                                        <span
-                                                            className="w-1.5 h-1.5 rounded-full"
+                                                        className="w-1.5 h-1.5 rounded-full"
                                                             style={{ backgroundColor: 'var(--color-primario)' }}
                                                         />
                                                         <span>{categoriaTexto}</span>
                                                     </span>
-                                                )
                                             )}
 
                                             {/* Badge OFERTA arriba a la derecha */}

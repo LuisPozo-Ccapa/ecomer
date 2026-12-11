@@ -236,7 +236,13 @@ export default function OfertasSection({
 
                                             {/* Bloque de Precios */}
                                             <div className="mt-auto pt-2">
-                                                {tieneOferta ? (
+                                                {!tieneOferta && precioRegular <= 0 ? (
+                                                    <div className="mb-3">
+                                                        <span className="inline-block px-2.5 py-1 rounded-md text-[11px] font-bold bg-amber-50 text-amber-600 border border-amber-200">
+                                                            Consultar precio
+                                                        </span>
+                                                    </div>
+                                                ) : tieneOferta ? (
                                                     <>
                                                         {/* Precio Principal */}
                                                         <div className="flex items-baseline gap-1.5 mb-1 flex-wrap">
