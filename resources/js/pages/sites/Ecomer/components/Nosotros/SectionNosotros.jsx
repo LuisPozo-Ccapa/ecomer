@@ -64,7 +64,7 @@ export default function SectionNosotros({
 
             {/* Seccion 4.5: Compañías Aliadas (Estático <= 4, Carrusel > 4) */}
             <div className="content-auto">
-                <AliadosSection seccionData={aliados} />
+                <AliadosSection seccionData={aliados} estilos={estilos} />
             </div>
 
             {/* Seccion 5: Elegirnos (Cuadrícula de tarjetas blancas con insignia numérica) */}

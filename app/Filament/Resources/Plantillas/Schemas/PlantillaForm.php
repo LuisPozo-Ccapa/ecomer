@@ -1171,6 +1171,7 @@ class PlantillaForm
         // 2. Bloques modulares agrupados
         foreach ($bloquesGrupos as $item) {
             $meta = $item['meta'];
+            $labelNorm = self::normalizarSlug($item['pregunta']->label);
             $labelHumano = self::formatearLabelHumano($item['pregunta']->label);
             $num = count($seccionesFinales) + 1;
 
@@ -1181,12 +1182,47 @@ class PlantillaForm
             // El primer bloque arranca abierto, los siguientes colapsados para una navegación ejecutiva limpia
             $isCollapsed = count($seccionesFinales) > 0;
 
+            $schemaBloque = $item['campo'];
+
+            if ($labelNorm === 'aliados') {
+                $visibilidadField = 'estilos.secciones_visibilidad.nosotros_aliados';
+                $toggleVisibilidad = Toggle::make($visibilidadField)
+                    ->label('Visibilidad en la Tienda')
+                    ->helperText('Si se desactiva, este bloque queda oculto en la página Nosotros. La información se conserva guardada.')
+                    ->default(true)
+                    ->formatStateUsing(function ($state, ?Model $record) {
+                        if ($state !== null) {
+                            return (bool) $state;
+                        }
+                        if ($record && method_exists($record, 'plantilla') && $record->plantilla) {
+                            $parentVis = $record->plantilla->estilos['secciones_visibilidad']['nosotros_aliados'] ?? null;
+                            if ($parentVis !== null) {
+                                return (bool) $parentVis;
+                            }
+                        }
+
+                        return true;
+                    })
+                    ->onColor('success')
+                    ->offColor('gray')
+                    ->live()
+                    ->columnSpanFull();
+
+                $avisoOculto = Placeholder::make('aviso_oculto_nosotros_aliados')
+                    ->hiddenLabel()
+                    ->content(new HtmlString('<div class="p-2.5 bg-amber-500/10 border border-amber-500/20 text-amber-400 rounded-lg text-xs flex items-center gap-2 mb-2 font-medium"><span>⚠️</span> <span>Esta sección está <strong>oculta en la tienda pública</strong>. La información permanece guardada, pero no será visible para los clientes.</span></div>'))
+                    ->visible(fn (Get $get): bool => $get($visibilidadField) === false)
+                    ->columnSpanFull();
+
+                $schemaBloque = [$toggleVisibilidad, $avisoOculto, ...$schemaBloque];
+            }
+
             $seccionesFinales[] = Section::make($titulo)
                 ->description($descripcion)
                 ->icon($icono)
                 ->collapsible()
                 ->collapsed($isCollapsed)
-                ->schema($item['campo'])
+                ->schema($schemaBloque)
                 ->columnSpanFull();
         }
 
