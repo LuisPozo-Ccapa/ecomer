@@ -4,6 +4,7 @@ import PortadaSection from './subcomponents/PortadaSection';
 import HistoriaSection from './subcomponents/HistoriaSection';
 import MisionVisionSection from './subcomponents/MisionVisionSection';
 import ValoresSection from './subcomponents/ValoresSection';
+import AliadosSection from './subcomponents/AliadosSection';
 import ElegirnosSection from './subcomponents/ElegirnosSection';
 import AccionSection from './subcomponents/AccionSection';
 
@@ -20,6 +21,7 @@ export default function SectionNosotros({
         historia,
         misionVision,
         valores,
+        aliados,
         elegirnos,
         accion,
         loading,
@@ -58,6 +60,11 @@ export default function SectionNosotros({
             {/* Seccion 4: Valores y Compromiso (Cuadrícula de tarjetas con números 01, 02...) */}
             <div className="content-auto">
                 <ValoresSection seccionData={valores} />
+            </div>
+
+            {/* Seccion 4.5: Compañías Aliadas (Estático <= 4, Carrusel > 4) */}
+            <div className="content-auto">
+                <AliadosSection seccionData={aliados} />
             </div>
 
             {/* Seccion 5: Elegirnos (Cuadrícula de tarjetas blancas con insignia numérica) */}

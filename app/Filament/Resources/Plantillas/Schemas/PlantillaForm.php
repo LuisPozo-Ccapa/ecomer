@@ -1043,6 +1043,11 @@ class PlantillaForm
                     'descripcion' => 'Pilares éticos, cultura organizacional y tarjetas de valores de la empresa.',
                     'icono' => 'heroicon-o-shield-check',
                 ],
+                'aliados' => [
+                    'titulo' => 'Compañías Aliadas',
+                    'descripcion' => 'Logos de empresas o marcas aliadas mostrados en grilla estática o carrusel.',
+                    'icono' => 'heroicon-o-building-office-2',
+                ],
                 'elegirnos' => [
                     'titulo' => '¿Por qué Elegirnos? (Propuesta de Valor)',
                     'descripcion' => 'Diferenciales competitivos, ventajas del servicio y garantías comerciales clave.',
