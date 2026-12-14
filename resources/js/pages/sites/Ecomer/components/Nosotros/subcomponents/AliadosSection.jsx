@@ -5,26 +5,31 @@ import 'swiper/css';
 import 'swiper/css/pagination';
 
 function resolveImageUrl(path) {
-    if (!path) return '';
-    if (path.startsWith('http://') || path.startsWith('https://') || path.startsWith('/')) {
-        return path;
+    const raw = Array.isArray(path) ? path[0] : path;
+    if (!raw || typeof raw !== 'string') return '';
+    if (raw.startsWith('http://') || raw.startsWith('https://') || raw.startsWith('/')) {
+        return raw;
     }
-    return `/storage/${path}`;
+    return `/storage/${raw}`;
+}
+
+function getLogoPath(item) {
+    return item?.Logo || item?.logo || item?.Imagen || item?.imagen || item?.url_imagen || '';
 }
 
 function AliadoLogoCard({ item }) {
-    const logoUrl = resolveImageUrl(item.imagen || item.logo || item.url_imagen || '');
-    const nombre = item.nombre || item.titulo || 'Compañía aliada';
-    const enlace = item.url || item.enlace || '';
+    const logoUrl = resolveImageUrl(getLogoPath(item));
+    const nombre = item?.Nombre || item?.nombre || item?.Titulo || item?.titulo || 'Compañía aliada';
+    const enlace = item?.Enlace || item?.enlace || item?.Url || item?.url || '';
 
     const content = (
-        <div className="group flex h-24 w-full items-center justify-center rounded-2xl border border-gray-100 bg-white px-6 py-4 shadow-xs transition-all duration-300 hover:-translate-y-0.5 hover:border-gray-200 hover:shadow-md">
+        <div className="group flex h-32 sm:h-36 w-full items-center justify-center px-3 py-2">
             <img
                 src={logoUrl}
                 alt={nombre}
                 loading="lazy"
                 decoding="async"
-                className="max-h-14 w-auto max-w-full object-contain grayscale opacity-75 transition-all duration-300 group-hover:grayscale-0 group-hover:opacity-100"
+                className="max-h-24 sm:max-h-28 w-auto max-w-full object-contain transition-transform duration-300 group-hover:scale-105"
             />
         </div>
     );
@@ -46,26 +51,34 @@ function AliadoLogoCard({ item }) {
     return content;
 }
 
-export default function AliadosSection({ seccionData }) {
+export default function AliadosSection({ seccionData, estilos }) {
+    const visibleSwitch = estilos?.secciones_visibilidad?.nosotros_aliados;
+    if (visibleSwitch === false) {
+        return null;
+    }
+
     if (!seccionData || seccionData?.visible === false) {
         return null;
     }
 
-    const contenido = seccionData?.contenido || {};
-    const etiqueta = contenido?.etiqueta || 'RESPALDO Y CONFIANZA';
-    const titulo = contenido?.titulo || 'Compañías Aliadas';
-    const subtitulo = contenido?.subtitulo || '';
+    const rawValor = seccionData?.valor;
+    const data = Array.isArray(rawValor) ? rawValor[0] : (rawValor || seccionData?.contenido || {});
+
+    const etiqueta = data?.sub || data?.Sub || data?.etiqueta || 'RESPALDO Y CONFIANZA';
+    const titulo = data?.Titulo || data?.titulo || 'Compañías Aliadas';
+    const subtitulo = data?.Descripcion || data?.descripcion || data?.subtitulo || '';
 
     const rawLista =
-        contenido?.aliados ||
-        contenido?.companias ||
-        contenido?.empresas ||
-        contenido?.logos ||
-        contenido?.items ||
+        data?.Logos ||
+        data?.logos ||
+        data?.aliados ||
+        data?.companias ||
+        data?.empresas ||
+        data?.items ||
         [];
 
     const aliados = Array.isArray(rawLista)
-        ? rawLista.filter((item) => Boolean(item?.imagen || item?.logo || item?.url_imagen))
+        ? rawLista.filter((item) => Boolean(resolveImageUrl(getLogoPath(item))))
         : [];
 
     if (aliados.length === 0) {
@@ -75,7 +88,7 @@ export default function AliadosSection({ seccionData }) {
     const usarCarrusel = aliados.length > 4;
 
     return (
-        <section className="py-16 bg-gray-50/60">
+        <section className="py-16 bg-gray-50/60 border-t border-gray-100">
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div className="mx-auto max-w-2xl text-center mb-12">
                     {etiqueta && (
@@ -132,7 +145,7 @@ export default function AliadosSection({ seccionData }) {
                         {aliados.map((item, idx) => (
                             <div
                                 key={item.id || idx}
-                                className="w-full max-w-[240px] sm:w-[calc(50%-12px)] lg:w-[calc(25%-18px)]"
+                                className="w-full max-w-[280px] sm:w-[calc(50%-12px)] lg:w-[calc(25%-18px)]"
                             >
                                 <AliadoLogoCard item={item} />
                             </div>
