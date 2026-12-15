@@ -20,6 +20,10 @@ export default function VideoGroup({ videoBlock }) {
             const videoId = url.split('youtu.be/')[1]?.split('?')[0];
             return `https://www.youtube.com/embed/${videoId}?autoplay=1`;
         }
+        if (url.includes('youtube.com/shorts/')) {
+            const videoId = url.split('youtube.com/shorts/')[1]?.split('?')[0];
+            return `https://www.youtube.com/embed/${videoId}?autoplay=1`;
+        }
         return url;
     };
 
