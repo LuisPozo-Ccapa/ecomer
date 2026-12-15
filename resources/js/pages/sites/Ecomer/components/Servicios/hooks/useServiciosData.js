@@ -202,7 +202,7 @@ export function useServiciosData(seccion, seccionesData, serviciosSitio = []) {
     const videoBlock = {
         titulo: videoDataObj.Titulo || videoDataObj.titulo || '',
         imagen: videoImagen || '',
-        enlace: videoGroupItem.enlace || videoDataObj.Enlace || videoDataObj.enlace || '',
+        enlace: videoDataObj.Enlace || videoDataObj.enlace || videoGroupItem.enlace || '',
         porcentajes: Array.isArray(videoDataObj.Porcentaje || videoDataObj.porcentaje)
             ? (videoDataObj.Porcentaje || videoDataObj.porcentaje).map((p) => ({
                 titulo: p.Titulo || p.titulo || '',
