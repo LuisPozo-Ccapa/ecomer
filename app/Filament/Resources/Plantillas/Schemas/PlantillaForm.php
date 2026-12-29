@@ -1881,7 +1881,7 @@ class PlantillaForm
                 };
 
                 $medidaResponsive = match (strtolower($child->label)) {
-                    'imagen_pc' => '📐 Panorámica 1920 × 800 px • WebP, máx. 5 MB',
+                    'imagen_pc' => '📐 WebFull 1920 × 1000 px (dejar margen seguro en bordes) • WebP, máx. 5 MB',
                     'imagen_tablet' => '📐 Estándar 1024 × 600 px • WebP, máx. 5 MB',
                     'imagen_cel' => '📐 Vertical 768 × 800 px • WebP, máx. 5 MB',
                     default => 'WebP, máx. 5 MB',
