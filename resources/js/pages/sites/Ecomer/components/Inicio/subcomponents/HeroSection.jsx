@@ -173,7 +173,7 @@ export default function HeroSection({ seccionData, site }) {
                     fetchPriority={idx === 0 ? "high" : "low"}
                     decoding="async"
                     loading={idx === 0 ? "eager" : "lazy"}
-                    className="w-full h-full block object-cover brightness-105"
+                    className="w-full h-full block object-cover object-center brightness-105"
                 />
             </picture>
         );
