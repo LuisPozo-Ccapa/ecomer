@@ -550,7 +550,7 @@ export default function Footer({
                     </div>
 
                     {/* --- 2. CUERPO PRINCIPAL: 5 COLUMNAS LIMPIAS Y EN ESPAÑOL --- */}
-                    <div className="py-12 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-8 lg:gap-8 border-b border-neutral-800/80 text-sm">
+                    <div className="py-12 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8 lg:gap-8 border-b border-neutral-800/80 text-sm">
 
                         {/* COLUMNA 1: SOBRE NOSOTROS & REDES */}
                         <div className="space-y-4">
@@ -763,54 +763,6 @@ export default function Footer({
                                                 )}
                                             </div>
                         </div >
-
-        {/* COLUMNA 5: MÉTODOS Y CUENTAS DE PAGO */ }
-        < div className = "space-y-4" >
-            <div className="h-12 flex items-center">
-                <h3 className="text-white font-bold text-sm tracking-wide">
-                    Métodos de Pago
-                </h3>
-            </div>
-
-    {/* Cuentas Bancarias / Información para Pagar */ }
-    {
-        cuentasPago.length > 0 && (
-            <div className="space-y-2">
-                {cuentasPago.map((item, idx) => {
-                    const label = item.label || item.Label || 'Cuenta:';
-                    const metodo = item.metodo_pago || item.Metodo_pago || item.metodo || 'Banco';
-                    const info = item.info || item.Info || item.numero || '';
-
-                    return (
-                        <div key={idx} className="p-2.5 rounded-xl bg-neutral-900/90 border border-neutral-800/90 text-xs space-y-0.5">
-                            <div className="flex items-center justify-between gap-1 text-[11px]">
-                                <span className="text-neutral-400 font-semibold">{label}</span>
-                                <span className="text-white font-extrabold">{metodo}</span>
-                            </div>
-                            <div className="font-mono text-white text-xs font-bold select-all tracking-tight truncate">
-                                {info}
-                            </div>
-                        </div>
-                    );
-                })}
-            </div>
-        )
-    }
-
-    {/* Métodos de Pago Aceptados (Insignias) */ }
-    {
-        renderedBadges.length > 0 && (
-            <div className="pt-1">
-                <span className="block text-[11px] font-semibold uppercase tracking-wider text-neutral-500 mb-2">
-                    Insignias Aceptadas
-                </span>
-                <div className="flex flex-wrap items-center gap-1.5">
-                    {renderedBadges}
-                </div>
-            </div>
-        )
-    }
-                                </div >
 
                             </div >
 

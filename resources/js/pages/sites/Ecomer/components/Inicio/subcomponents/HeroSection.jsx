@@ -162,7 +162,7 @@ export default function HeroSection({ seccionData, site }) {
         if (!fallbackUrl) return null;
 
         return (
-            <picture className="w-full h-auto block aspect-[1221/2161] sm:aspect-[16/9]">
+            <picture className="w-full h-full block aspect-[1221/2161] sm:aspect-auto sm:h-[calc(100svh-80px)] sm:min-h-[540px]">
                 {slide.pc && <source media="(min-width: 1024px)" srcSet={slide.pc} />}
                 {slide.tablet && <source media="(min-width: 640px)" srcSet={slide.tablet} />}
                 <img
@@ -173,8 +173,7 @@ export default function HeroSection({ seccionData, site }) {
                     fetchPriority={idx === 0 ? "high" : "low"}
                     decoding="async"
                     loading={idx === 0 ? "eager" : "lazy"}
-                    className="w-full h-auto block object-cover brightness-105 aspect-[1221/2161] sm:aspect-[16/9]"
-                    style={{ width: '100%', height: 'auto' }}
+                    className="w-full h-full block object-cover brightness-105"
                 />
             </picture>
         );
@@ -183,19 +182,19 @@ export default function HeroSection({ seccionData, site }) {
     const hasTextContent = Boolean(tituloHero || descripcionHero || (botones && botones.length > 0) || (etiquetas && etiquetas.length > 0));
 
     return (
-        <section id="inicio" className="scroll-mt-10 relative w-full overflow-hidden bg-slate-950 aspect-[1221/2161] sm:aspect-[16/9]">
+        <section id="inicio" className="scroll-mt-10 relative w-full overflow-hidden bg-slate-950 aspect-[1221/2161] sm:aspect-auto sm:h-[calc(100svh-80px)] sm:min-h-[540px]">
             {/* Contenedor de imágenes / carrusel */}
-            <div className={`w-full ${hasTextContent ? 'relative' : 'relative h-auto'}`}>
+            <div className="w-full h-full relative">
                 {slides.length > 1 && enableSwiper ? (
-                    <Suspense fallback={<div className="w-full h-auto">{renderResponsiveImage(slides[0], 0)}</div>}>
+                    <Suspense fallback={<div className="w-full h-full">{renderResponsiveImage(slides[0], 0)}</div>}>
                         <HeroSwiper slides={slides} renderResponsiveImage={renderResponsiveImage} />
                     </Suspense>
                 ) : slides.length >= 1 ? (
-                    <div className="w-full h-auto">
+                    <div className="w-full h-full">
                         {renderResponsiveImage(slides[0], 0)}
                     </div>
                 ) : (
-                    <div className="w-full aspect-[1221/2161] sm:aspect-[16/9] bg-gradient-to-br from-[#0a172c] via-[#0f2240] to-[#1e3a6a] flex flex-col items-center justify-center p-6 text-white text-center relative overflow-hidden">
+                    <div className="w-full h-full aspect-[1221/2161] sm:aspect-auto sm:h-[calc(100svh-80px)] sm:min-h-[540px] bg-gradient-to-br from-[#0a172c] via-[#0f2240] to-[#1e3a6a] flex flex-col items-center justify-center p-6 text-white text-center relative overflow-hidden">
                         <div className="pointer-events-none absolute inset-0 opacity-10 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:20px_20px]" />
                         <div className="relative z-10 max-w-2xl flex flex-col items-center">
                             <div className="h-16 w-16 sm:h-20 sm:w-20 rounded-2xl border border-white/20 bg-white/5 backdrop-blur-md flex items-center justify-center mb-4 text-[var(--color-primario,#eab308)] shadow-inner">

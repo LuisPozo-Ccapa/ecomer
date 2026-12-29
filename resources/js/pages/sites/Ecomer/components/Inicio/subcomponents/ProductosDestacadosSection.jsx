@@ -286,24 +286,20 @@ export default function ProductosDestacadosSection({
                                                 </div>
                                             )}
 
-                                            {/* Botón 'Agregar' con inversión en hover y soporte de colores dinámicos */}
+                                            {/* Botón 'Ver detalle' con inversión en hover y soporte de colores dinámicos */}
                                             <button
                                                 type="button"
                                                 onClick={(e) => {
                                                     e.stopPropagation();
-                                                    addItem(prod);
+                                                    onSeleccionarProducto?.(prod);
                                                 }}
-                                                className={`w-full py-2.5 px-4 rounded-full font-bold text-xs sm:text-sm tracking-wide cursor-pointer active:scale-98 border-2 transition-all duration-300 ${
-                                                    inCart
-                                                        ? 'bg-[var(--color-primario)] text-[var(--color-secundario,#ffffff)] border-[var(--color-primario)] shadow-sm'
-                                                        : 'bg-[var(--color-secundario,#ffffff)] text-[var(--color-primario)] border-[var(--color-primario)] group-hover:bg-[var(--color-primario)] group-hover:text-[var(--color-secundario,#ffffff)] hover:bg-[var(--color-primario)] hover:text-[var(--color-secundario,#ffffff)]'
-                                                }`}
+                                                className="w-full py-2.5 px-4 rounded-full font-bold text-xs sm:text-sm tracking-wide cursor-pointer active:scale-98 border-2 transition-all duration-300 bg-[var(--color-secundario,#ffffff)] text-[var(--color-primario)] border-[var(--color-primario)] group-hover:bg-[var(--color-primario)] group-hover:text-[var(--color-secundario,#ffffff)] hover:bg-[var(--color-primario)] hover:text-[var(--color-secundario,#ffffff)]"
                                                 style={{
                                                     borderColor: 'var(--color-primario)',
                                                     fontFamily: 'var(--tipografia-titulos)',
                                                 }}
                                             >
-                                                {inCart ? 'Agregado ✓' : 'Agregar'}
+                                                Ver detalle
                                             </button>
                                         </div>
                                     </div>
