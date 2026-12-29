@@ -608,7 +608,7 @@ export default function Header({ site, dominio, siteSlug, secciones, seccionActi
                 )}
 
                 {/* 3. ABAJO: LOGO A LA IZQUIERDA, MENÚ AL MEDIO, BUSCADOR Y CARRITO A LA DERECHA */}
-                <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-4 py-2.5 sm:px-6 transition-all duration-300">
+                <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-4 py-2 sm:px-6 transition-all duration-300">
                     {/* 3.1. IZQUIERDA: BOTÓN HAMBURGUESA MÓVIL Y LOGO */}
                     <div className="flex flex-1 items-center justify-start gap-2 sm:gap-3">
                         {/* Botón Hamburguesa Móvil */}
@@ -645,7 +645,7 @@ export default function Header({ site, dominio, siteSlug, secciones, seccionActi
                                     width={320}
                                     height={96}
                                     decoding="async"
-                                    className="h-16 sm:h-24 md:h-28 lg:h-32 w-auto max-h-36 object-contain transition-all duration-300"
+                                    className="h-11 sm:h-12 md:h-14 lg:h-16 w-auto max-h-16 object-contain transition-all duration-300"
                                 />
                             ) : (
                                 <span className={`text-xl font-extrabold tracking-tight transition-colors duration-300 ${isTransparentMode ? 'text-white drop-shadow-sm' : 'text-gray-900'
