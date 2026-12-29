@@ -24,6 +24,7 @@ export default function SectionInicio({
     productosDestacados,
     productos: initialProductos = [],
     marcasSitio = [],
+    estilos,
     onSeleccionarProducto,
 }) {
     const listaProductos =
@@ -56,8 +57,10 @@ export default function SectionInicio({
         listaProductos
     );
 
-    const isProductosVisible = seccionesData?.productos ? seccionesData.productos.activa !== false : true;
-    const isCategoriaVisible = seccionesData?.categoria ? seccionesData.categoria.activa !== false : true;
+    const isProductosVisible = (estilos?.secciones_visibilidad?.productos_destacados ?? true) !== false
+        && (seccionesData?.productos ? seccionesData.productos.activa !== false : true);
+    const isCategoriaVisible = (estilos?.secciones_visibilidad?.categoria ?? true) !== false
+        && (seccionesData?.categoria ? seccionesData.categoria.activa !== false : true);
 
     if (loading) {
         return (

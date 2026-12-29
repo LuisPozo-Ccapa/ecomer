@@ -889,6 +889,49 @@ class PlantillaForm
                 ->columns(2);
         }
 
+        $makeVitrinaToggle = function (string $key, string $label, string $helper): Toggle {
+            return Toggle::make("estilos.secciones_visibilidad.{$key}")
+                ->label($label)
+                ->helperText($helper)
+                ->default(true)
+                ->formatStateUsing(function ($state, ?Model $record) use ($key) {
+                    if ($state !== null) {
+                        return (bool) $state;
+                    }
+                    if ($record && method_exists($record, 'plantilla') && $record->plantilla) {
+                        $parentVis = $record->plantilla->estilos['secciones_visibilidad'][$key] ?? null;
+                        if ($parentVis !== null) {
+                            return (bool) $parentVis;
+                        }
+                    }
+
+                    return true;
+                })
+                ->onColor('success')
+                ->offColor('gray')
+                ->live();
+        };
+
+        $componentesInicio[] = Section::make('Vitrinas Automáticas de Catálogo')
+            ->description('Activa o desactiva las secciones automáticas de Productos Destacados y Explorar por Categoría en la página de Inicio (sin afectar el menú Productos).')
+            ->icon('heroicon-o-squares-2x2')
+            ->collapsible()
+            ->collapsed(false)
+            ->schema([
+                $makeVitrinaToggle(
+                    'productos_destacados',
+                    'Mostrar "Productos Destacados" en Inicio',
+                    'Si se desactiva, el bloque Productos Destacados no se mostrará en la portada.'
+                ),
+                $makeVitrinaToggle(
+                    'categoria',
+                    'Mostrar "Explorar por Categoría" en Inicio',
+                    'Si se desactiva, el bloque Explorar por Categoría no se mostrará en la portada.'
+                ),
+            ])
+            ->columns(2)
+            ->columnSpanFull();
+
         // Ensamblar las Pestañas Principales del CMS
         $tabsPrincipales = [];
 
