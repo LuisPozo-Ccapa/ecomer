@@ -13,6 +13,7 @@ const ComoComprarSection = lazy(() => import('./subcomponents/ComoComprarSection
 const SedesSection = lazy(() => import('./subcomponents/SedesSection'));
 const FaqSection = lazy(() => import('./subcomponents/FaqSection'));
 const TikTokSection = lazy(() => import('./subcomponents/TikTokSection'));
+const AliadosSection = lazy(() => import('../Nosotros/subcomponents/AliadosSection'));
 const BanerPieSection = lazy(() => import('./subcomponents/BanerPieSection'));
 
 export default function SectionInicio({
@@ -61,6 +62,10 @@ export default function SectionInicio({
         && (seccionesData?.productos ? seccionesData.productos.activa !== false : true);
     const isCategoriaVisible = (estilos?.secciones_visibilidad?.categoria ?? true) !== false
         && (seccionesData?.categoria ? seccionesData.categoria.activa !== false : true);
+
+    const aliadosInicio = seccionesData?.nosotros?.contenido?.find((item) =>
+        ['aliados', 'companias_aliadas', 'empresas_aliadas'].includes(item.label?.toLowerCase())
+    ) || null;
 
     if (loading) {
         return (
@@ -137,6 +142,9 @@ export default function SectionInicio({
                     <FaqSection seccionData={faq} />
                 </div>
                 <TikTokSection seccionData={tiktok} />
+                <div className="content-auto">
+                    <AliadosSection seccionData={aliadosInicio} estilos={estilos} />
+                </div>
                 <BanerPieSection seccionData={banerpie} />
             </Suspense>
         </main>

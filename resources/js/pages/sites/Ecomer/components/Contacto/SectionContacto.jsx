@@ -4,7 +4,6 @@ import HeroContactoSection from './subcomponents/HeroContactoSection';
 import CardsContactoSection from './subcomponents/CardsContactoSection';
 import FormularioContactoSection from './subcomponents/FormularioContactoSection';
 import UbicacionSedesSection from './subcomponents/UbicacionSedesSection';
-import MediosPagoSection from './subcomponents/MediosPagoSection';
 
 export default function SectionContacto({ site, seccion, seccionesData, estilos, productos = [] }) {
     const {
@@ -18,7 +17,6 @@ export default function SectionContacto({ site, seccion, seccionesData, estilos,
         waNum,
         googleMapEmbedUrl,
         cardsList,
-        tarjetasPagoList,
         sedesList,
         lineasLlamanos
     } = useContactoData(seccion, seccionesData, site, estilos);
@@ -87,13 +85,6 @@ export default function SectionContacto({ site, seccion, seccionesData, estilos,
                 </div>
             </section>
 
-            {/* 4. Sección Inferior: Métodos de Pago Seguros y Asesor WhatsApp */}
-            <div className="content-auto">
-                <MediosPagoSection
-                    tarjetasPagoList={tarjetasPagoList}
-                    waNum={waNum}
-                />
-            </div>
         </div>
     );
 }

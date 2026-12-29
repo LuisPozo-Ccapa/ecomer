@@ -827,76 +827,8 @@ export default function Header({ site, dominio, siteSlug, secciones, seccionActi
                         </nav>
                     </div>
 
-                    {/* 3.3. A LA DERECHA: BUSCADOR Y CARRITO */}
-                    <div className="flex flex-1 items-center justify-end gap-2 sm:gap-3">
-                        {/* Buscador Desktop */}
-                        <form onSubmit={handleSearchSubmit} className="relative hidden md:block">
-                            <input
-                                type="text"
-                                placeholder="Buscar..."
-                                aria-label="Buscar productos"
-                                value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
-                                className={`w-36 lg:w-48 rounded-full py-1.5 pl-8 pr-3 text-xs outline-none transition duration-300 ${isTransparentMode
-                                    ? 'border border-white/30 bg-white/20 backdrop-blur-md text-white placeholder-white/70 focus:border-white focus:bg-white/30 focus:ring-2 focus:ring-white/20'
-                                    : 'border border-gray-300/80 bg-white/90 text-gray-900 placeholder-gray-400 focus:border-[var(--color-primario)] focus:ring-2 focus:ring-[var(--color-primario)]/20 shadow-2xs'
-                                    }`}
-                            />
-                            <button
-                                type="submit"
-                                aria-label="Buscar"
-                                className={`absolute left-2.5 top-1/2 -translate-y-1/2 transition cursor-pointer ${isTransparentMode ? 'text-white/80 hover:text-white' : 'text-gray-400 hover:text-[var(--color-primario)]'
-                                    }`}
-                                title="Buscar"
-                            >
-                                <DynamicIcon name="FaMagnifyingGlass" className="h-3.5 w-3.5" />
-                            </button>
-                        </form>
-
-                        {/* Botón Lupa Móvil */}
-                        <button
-                            type="button"
-                            onClick={() => setMobileSearchOpen(!mobileSearchOpen)}
-                            className={`md:hidden p-2 rounded-xl transition cursor-pointer ${isTransparentMode
-                                ? 'text-white hover:bg-white/20'
-                                : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'
-                                }`}
-                            title="Buscar productos"
-                            aria-label="Abrir buscador de productos"
-                        >
-                            <DynamicIcon name="FaMagnifyingGlass" className="h-4 w-4" />
-                        </button>
-
-                        {/* Botón Carrito */}
-                        {hasStore && (
-                            <button
-                                type="button"
-                                onClick={openCart}
-                                className={`relative flex items-center justify-center rounded-xl p-2 transition cursor-pointer ${isTransparentMode
-                                    ? 'border border-white/30 bg-white/20 backdrop-blur-md text-white hover:bg-white/30 shadow-sm'
-                                    : 'border border-gray-200/80 bg-white/90 text-gray-800 hover:bg-gray-100 hover:text-black shadow-2xs'
-                                    }`}
-                                title="Ver Carrito de Compras"
-                                aria-label="Ver Carrito de Compras"
-                            >
-                                <svg
-                                    className={`h-5 w-5 transition-colors fill-current ${isTransparentMode ? 'text-white' : 'text-slate-800'}`}
-                                    viewBox="0 0 576 512"
-                                    aria-hidden="true"
-                                >
-                                    <path d="M0 24C0 10.7 10.7 0 24 0H69.5c22 0 41.5 12.8 50.6 32h411c26.3 0 45.5 25 38.6 50.4l-41 152.3c-8.5 31.4-37 53.3-69.5 53.3H170.7l5.4 28.5c2.2 11.3 12.1 19.5 23.6 19.5H488c13.3 0 24 10.7 24 24s-10.7 24-24 24H199.7c-34.6 0-64.3-24.6-70.7-58.5L77.4 54.5c-3-16-17-27.5-33.2-27.5H24C10.7 27 0 16.3 0 3zm96 384c26.5 0 48 21.5 48 48s-21.5 48-48 48-48-21.5-48-48 21.5-48 48-48zm384 0c26.5 0 48 21.5 48 48s-21.5 48-48 48-48-21.5-48-48 21.5-48 48-48z" />
-                                </svg>
-                                {cartCount > 0 && (
-                                    <span
-                                        className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold text-white shadow-md animate-scale"
-                                        style={{ backgroundColor: 'var(--color-primario)' }}
-                                    >
-                                        {cartCount}
-                                    </span>
-                                )}
-                            </button>
-                        )}
-                    </div>
+                    {/* 3.3. A LA DERECHA: ESPACIADOR EQUILIBRADO (SIN BUSCADOR NI CARRITO) */}
+                    <div className="flex flex-1 items-center justify-end gap-2 sm:gap-3" />
                 </div>
 
                 {/* 4. MEGA MENU DESPLEGABLE EN HOVER CON ESTILO SODIMAC / RETAIL */}
@@ -1386,40 +1318,6 @@ export default function Header({ site, dominio, siteSlug, secciones, seccionActi
                                     )}
                                 </div>
                             </div>
-                    </div>
-                )}
-
-                {/* PANEL DESPLEGABLE DE BÚSQUEDA MÓVIL */}
-                {mobileSearchOpen && (
-                    <div className="md:hidden border-t border-gray-200/80 bg-white px-4 py-3 shadow-lg text-gray-900">
-                        <form onSubmit={handleSearchSubmit} className="relative flex items-center">
-                            <input
-                                type="text"
-                                autoFocus
-                                placeholder="Buscar productos..."
-                                aria-label="Buscar productos"
-                                value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
-                                className="w-full rounded-xl py-2 pl-9 pr-10 text-xs outline-none border border-gray-300 bg-gray-50 text-gray-900 placeholder-gray-400 focus:border-[var(--color-primario)] focus:bg-white focus:ring-2 focus:ring-[var(--color-primario)]/20"
-                            />
-                            <button
-                                type="submit"
-                                aria-label="Buscar"
-                                className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[var(--color-primario)]"
-                            >
-                                <DynamicIcon name="FaMagnifyingGlass" className="h-4 w-4" />
-                            </button>
-                            {searchQuery && (
-                                <button
-                                    type="button"
-                                    aria-label="Limpiar búsqueda"
-                                    onClick={() => setSearchQuery('')}
-                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400 hover:text-gray-600"
-                                >
-                                    ✕
-                                </button>
-                            )}
-                        </form>
                     </div>
                 )}
 

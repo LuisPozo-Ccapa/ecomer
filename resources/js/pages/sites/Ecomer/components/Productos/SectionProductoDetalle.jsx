@@ -684,65 +684,12 @@ export default function SectionProductoDetalle({
                                 </div>
                             )}
 
-                            {/* Selector de Cantidad + Botón Agregar al Carrito */}
+                            {/* Botón Principal: Consultar o pedir por WhatsApp (sin cantidad ni carrito) */}
                             <div className="space-y-3 mb-6">
-                                <div className="flex items-center gap-3">
-                                    {/* Control - 1 + */}
-                                    <div className="flex items-center border border-gray-300 rounded-full bg-white p-1">
-                                        <button
-                                            type="button"
-                                            onClick={() => setCantidad((prev) => Math.max(1, prev - 1))}
-                                            className="w-8 h-8 rounded-full flex items-center justify-center text-gray-600 hover:bg-gray-100 font-bold transition cursor-pointer"
-                                            aria-label="Disminuir cantidad"
-                                        >
-                                            -
-                                        </button>
-                                        <span className="w-10 text-center font-bold text-sm text-gray-900">
-                                            {cantidad}
-                                        </span>
-                                        <button
-                                            type="button"
-                                            onClick={() => setCantidad((prev) => prev + 1)}
-                                            className="w-8 h-8 rounded-full flex items-center justify-center text-gray-600 hover:bg-gray-100 font-bold transition cursor-pointer"
-                                            aria-label="Aumentar cantidad"
-                                        >
-                                            +
-                                        </button>
-                                    </div>
-
-                                    {/* Botón Principal: Agregar al Carrito */}
-                                    <button
-                                        type="button"
-                                        onClick={handleAgregar}
-                                        className="flex-1 py-3.5 px-6 rounded-full font-extrabold text-white text-sm shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer active:scale-98 flex items-center justify-center gap-2"
-                                        style={{
-                                            backgroundColor: 'var(--color-primario)',
-                                            fontFamily: 'var(--tipografia-titulos)',
-                                        }}
-                                    >
-                                        <DynamicIcon name="FaCartPlus" className="h-4 w-4" />
-                                        <span>{agregadoAnim ? '¡Agregado con éxito! ✓' : (inCart ? 'Agregar otra unidad' : 'Agregar al carrito')}</span>
-                                    </button>
-
-                                    {/* Botón Favorito / Wishlist */}
-                                    <button
-                                        type="button"
-                                        onClick={() => setEsFavorito(!esFavorito)}
-                                        className={`w-12 h-12 rounded-full border flex items-center justify-center transition cursor-pointer ${esFavorito
-                                            ? 'border-red-400 bg-red-50 text-red-500'
-                                            : 'border-gray-200 text-gray-400 hover:text-red-500 hover:border-gray-300 bg-white'
-                                            }`}
-                                        aria-label="Guardar en favoritos"
-                                    >
-                                        <DynamicIcon name={esFavorito ? 'FaHeart' : 'FaRegHeart'} className="h-5 w-5" />
-                                    </button>
-                                </div>
-
-                                {/* Botón Secundario: Pedir por WhatsApp */}
                                 <button
                                     type="button"
                                     onClick={handleWhatsApp}
-                                    className="w-full py-3 px-6 rounded-full font-bold text-white text-sm bg-[#25D366] hover:bg-[#20bd5a] shadow-sm hover:shadow-md transition-all cursor-pointer flex items-center justify-center gap-2"
+                                    className="w-full py-3.5 px-6 rounded-full font-bold text-white text-sm bg-[#25D366] hover:bg-[#20bd5a] shadow-sm hover:shadow-md transition-all cursor-pointer flex items-center justify-center gap-2"
                                 >
                                     <DynamicIcon name="FaWhatsapp" className="h-4 w-4" />
                                     <span>Consultar o pedir por WhatsApp</span>
